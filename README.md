@@ -76,22 +76,6 @@ It's built with plain HTML, CSS and JavaScript. There is no framework, no build 
 
 ---
 
-## Screenshots
-
-### Watch page
-![Watch page with server picker, episodes and cast](assets/screenshots/watch.jpg)
-
-### Search
-![Search page with filters and trending results](assets/screenshots/search.jpg)
-
-### Streaming services, studios and collections
-![Streaming services, studios and collections on the home page](assets/screenshots/home-extras.jpg)
-
-### Settings
-![Settings page with themes, playback and data options](assets/screenshots/settings.jpg)
-
----
-
 ## Run it locally
 
 You don't need to install anything. Clone the repo and serve the folder:
