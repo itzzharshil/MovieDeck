@@ -90,13 +90,6 @@ It's built with plain HTML, CSS and JavaScript. There is no framework, no build 
 ### Settings
 ![Settings page with themes, playback and data options](assets/screenshots/settings.jpg)
 
-### On mobile
-<p align="center">
-  <img src="assets/screenshots/mobile-home.jpg" alt="MovieDeck home on a phone" width="300">
-  &nbsp;&nbsp;
-  <img src="assets/screenshots/mobile-watch.jpg" alt="MovieDeck watch page on a phone" width="300">
-</p>
-
 ---
 
 ## Run it locally
