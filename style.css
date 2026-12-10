@@ -1,8 +1,9 @@
 
 :root {
-  --bg-color: #090911;
-  --primary: #ff007f;
-  --secondary: #7900ff;
+  --bg-color: #000000;
+  --primary: #ffffff;
+  --secondary: #888888;
+  --on-primary: #000000;
   --text-main: #ffffff;
   --text-secondary: #a0a0a0;
   --glass-bg: rgba(255, 255, 255, 0.05);

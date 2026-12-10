@@ -752,7 +752,7 @@ function loadSettings() {
 function renderSettings() {
     const page = document.getElementById('settings-page');
     if (!page) return;
-    const current = localStorage.getItem('app_theme') || 'cyberpunk';
+    const current = localStorage.getItem('app_theme') || 'amoled';
     const themesBox = document.getElementById('set-themes');
     themesBox.innerHTML = Object.entries(THEME_LABELS).map(([key, label]) => {
         const t = themes[key];
@@ -3856,7 +3856,7 @@ const themes = {
 };
 
 function initTheme() {
-    const saved = localStorage.getItem("app_theme") || "cyberpunk";
+    const saved = localStorage.getItem("app_theme") || "amoled";
     applyTheme(saved);
 }
 
