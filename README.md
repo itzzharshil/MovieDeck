@@ -149,7 +149,7 @@ Movie and TV data from [TMDB](https://www.themoviedb.org/). This product uses th
 Icons by [Font Awesome](https://fontawesome.com/)<br>
 Font: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
 
-> MovieDeck doesn't host any media. All streams come from third-party services.
+*MovieDeck doesn't host any media. All streams come from third-party services.*
 
 Built with ❤️ by Harshil
 
