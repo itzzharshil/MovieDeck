@@ -241,3 +241,39 @@ a.chip:hover { border-color: var(--primary); }
   .app-hero { grid-template-columns: 1fr; gap: 18px; }
   .app-icon { width: 88px; height: 88px; border-radius: 22px; }
 }
+
+/* Image slots keep their dimensions as the artwork arrives. */
+.card img, .cast img, .shots img, .o-poster img, .poster {
+  background: linear-gradient(105deg, #19191c 35%, #28282e 50%, #19191c 65%) 100% 0 / 240% 100%;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .card img, .cast img, .shots img, .o-poster img, .poster {
+    animation: artwork-loading 1.7s linear 2;
+  }
+  @keyframes artwork-loading { to { background-position: -75% 0; } }
+
+  /* Static pages share the snowfall without loading the application bundle. */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    inset: -440px -36px 0;
+    pointer-events: none;
+    z-index: 20;
+    background: url("/assets/snowfield.svg") repeat;
+    animation: snow-drift 9s linear infinite;
+  }
+  body::after {
+    background-size: 300px 360px;
+    background-position: 135px 72px;
+    opacity: .72;
+    animation: snow-far 13s linear infinite;
+  }
+  @keyframes snow-drift {
+    50% { transform: translate3d(26px, 220px, 0); }
+    100% { transform: translate3d(0, 440px, 0); }
+  }
+  @keyframes snow-far {
+    50% { transform: translate3d(-22px, 180px, 0); }
+    100% { transform: translate3d(0, 360px, 0); }
+  }
+}

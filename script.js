@@ -30,13 +30,13 @@ let heroInterval;
 
 const currentProfileId = 'user_default'; 
 
-window.onload = () => {
+document.addEventListener("DOMContentLoaded", () => {
     if (!sessionStorage.getItem("fixed_v1")) {
         sessionStorage.setItem("fixed_v1", "true");
     }
     init();
-    setTimeout(showAdblockMsg, 2000); 
-};
+    setTimeout(showAdblockMsg, 2000);
+});
 
 function showAdblockMsg() {
     const msg = document.getElementById("adblock-msg");
@@ -183,8 +183,6 @@ async function loadContent(type) {
     clearSearchUrl();
     gridState.active = false;
     if (rowObserver) rowObserver.disconnect();
-    const loader = document.getElementById("global-loader");
-    if(loader) loader.classList.remove("hidden");
     
     const container = document.getElementById("main-content");
     document.getElementById("hero").style.display = "flex";
@@ -205,67 +203,56 @@ async function loadContent(type) {
         heroPromise = setupHeroSlideshow("/trending/movie/day");
     }
 
-    setTimeout(async () => {
-        if (seq !== viewSeq) { if (loader) loader.classList.add("hidden"); return; }
-        let promises = [];
-        if (heroPromise) promises.push(heroPromise);
+    const promises = [];
+    if (heroPromise) promises.push(heroPromise);
 
-        // The first rows load right away; the rest as you scroll to them.
-        const rows = [];
-        const add = (title, endpoint, rowType, style) => rows.push([title, endpoint, rowType, style]);
+    // The first rows load right away; the rest as you scroll to them.
+    const rows = [];
+    const add = (title, endpoint, rowType, style) => rows.push([title, endpoint, rowType, style]);
 
-        // About eight rows per page; every other genre is one tap away in Explore.
-        if (type === "home") {
-            add("Top 10 This Week", "/trending/all/week", null, "top10");
-            add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
-            add("South Indian", southIndianRecentEndpoint(), "movie");
-            add("Pan-India Hits", "/discover/movie?with_original_language=ta|te|ml|kn&sort_by=popularity.desc&vote_count.gte=150", "movie");
-            add("Popular Series", "/tv/popular", "tv");
-            add("Action", genreRow('movie', 28), "movie");
-            add("Sci-Fi", genreRow('movie', 878), "movie");
-            add("Comedy", genreRow('movie', 35), "movie");
-            add("Horror", genreRow('movie', 27), "movie");
-        } else if (type === "tv") {
-            add("Top 10 Series This Week", "/trending/tv/week", "tv", "top10");
-            add("Popular Series", "/tv/popular", "tv");
-            add("Airing This Week", "/tv/on_the_air", "tv");
-            add("Indian Web Series", "/discover/tv?with_original_language=hi|ta|te|ml|kn&sort_by=vote_count.desc", "tv");
-            add("K-Drama", "/discover/tv?with_original_language=ko&with_genres=18&sort_by=popularity.desc&vote_count.gte=30", "tv");
-            add("Anime", "/discover/tv?with_original_language=ja&with_genres=16&sort_by=popularity.desc&vote_count.gte=30", "tv");
-            add("Crime", genreRow('tv', 80), "tv");
-            add("Comedy", genreRow('tv', 35), "tv");
-        } else if (type === "movie") {
-            add("Top 10 Movies This Week", "/trending/movie/week", "movie", "top10");
-            add("Popular Movies", "/movie/popular", "movie");
-            add("Now Playing", "/movie/now_playing", "movie");
-            add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
-            add("Top Rated Movies", "/movie/top_rated", "movie");
-            add("Action", genreRow('movie', 28), "movie");
-            add("Comedy", genreRow('movie', 35), "movie");
-            add("Thriller", genreRow('movie', 53), "movie");
-        }
+    // About eight rows per page; every other genre is one tap away in Explore.
+    if (type === "home") {
+        add("Top 10 This Week", "/trending/all/week", null, "top10");
+        add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
+        add("South Indian", southIndianRecentEndpoint(), "movie");
+        add("Pan-India Hits", "/discover/movie?with_original_language=ta|te|ml|kn&sort_by=popularity.desc&vote_count.gte=150", "movie");
+        add("Popular Series", "/tv/popular", "tv");
+        add("Action", genreRow('movie', 28), "movie");
+        add("Sci-Fi", genreRow('movie', 878), "movie");
+        add("Comedy", genreRow('movie', 35), "movie");
+        add("Horror", genreRow('movie', 27), "movie");
+    } else if (type === "tv") {
+        add("Top 10 Series This Week", "/trending/tv/week", "tv", "top10");
+        add("Popular Series", "/tv/popular", "tv");
+        add("Airing This Week", "/tv/on_the_air", "tv");
+        add("Indian Web Series", "/discover/tv?with_original_language=hi|ta|te|ml|kn&sort_by=vote_count.desc", "tv");
+        add("K-Drama", "/discover/tv?with_original_language=ko&with_genres=18&sort_by=popularity.desc&vote_count.gte=30", "tv");
+        add("Anime", "/discover/tv?with_original_language=ja&with_genres=16&sort_by=popularity.desc&vote_count.gte=30", "tv");
+        add("Crime", genreRow('tv', 80), "tv");
+        add("Comedy", genreRow('tv', 35), "tv");
+    } else if (type === "movie") {
+        add("Top 10 Movies This Week", "/trending/movie/week", "movie", "top10");
+        add("Popular Movies", "/movie/popular", "movie");
+        add("Now Playing", "/movie/now_playing", "movie");
+        add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
+        add("Top Rated Movies", "/movie/top_rated", "movie");
+        add("Action", genreRow('movie', 28), "movie");
+        add("Comedy", genreRow('movie', 35), "movie");
+        add("Thriller", genreRow('movie', 53), "movie");
+    }
 
-        rows.forEach(([title, endpoint, rowType, style], i) => {
-            promises.push(createRow(title, endpoint, rowType, { lazy: i >= 4, top10: style === "top10" }));
-            if (i === 0) loadRecentlyViewed(); // Continue Watching sits under the first row
-        });
-        if (type === "home") addHomeExtras();
+    rows.forEach(([title, endpoint, rowType, style], i) => {
+        promises.push(createRow(title, endpoint, rowType, { lazy: i >= 4, top10: style === "top10" }));
+        if (i === 0) loadRecentlyViewed(); // Continue Watching sits under the first row
+    });
+    if (type === "home") addHomeExtras();
 
-        // Show the page as soon as the hero is ready (or after 2.5s at most);
-        // the rows keep filling in behind it. Faster first paint for people
-        // and for search engines measuring load speed.
-        Promise.race([heroPromise || Promise.resolve(), new Promise(r => setTimeout(r, 2500))])
-            .then(() => { if (loader && seq === viewSeq) loader.classList.add("hidden"); });
+    await Promise.all(promises);
 
-        await Promise.all(promises);
-    
-        const mainContainer = document.getElementById("main-content");
-        if (mainContainer && seq === viewSeq) {
-            mainContainer.style.marginTop = "";
-        }
-
-        if(loader) loader.classList.add("hidden");
-    }, 100);
+    const mainContainer = document.getElementById("main-content");
+    if (mainContainer && seq === viewSeq) {
+        mainContainer.style.marginTop = "";
+    }
 }
 
 const HERO_DELAY = 8000;
@@ -289,6 +276,8 @@ async function setupHeroSlideshow(endpoint) {
     const heroButtons = document.getElementById("hero-buttons");
     const dots = document.getElementById("hero-dots");
 
+    const seq = viewSeq;
+    hero.setAttribute("aria-busy", "true");
     hero.classList.add("is-loading");
     heroButtons.style.display = "none";
     dots.innerHTML = "";
@@ -304,7 +293,7 @@ async function setupHeroSlideshow(endpoint) {
             .filter(m => m.backdrop_path && m.overview)
             .slice(0, 6)
             .map(m => ({ ...m, media_type: m.media_type || type }));
-        if (!items.length) return;
+        if (seq !== viewSeq || !items.length) return;
 
         // Warm the cache so switching slides doesn't flash.
         items.forEach(m => { const i = new Image(); i.src = `${BACK}${m.backdrop_path}`; });
@@ -339,12 +328,16 @@ async function setupHeroSlideshow(endpoint) {
             d.onclick = () => { show(i); start(); };
             dots.appendChild(d);
         });
-        hero.classList.remove("is-loading");
         show(0);
         start();
     } catch (e) {
-        heroTitle.textContent = "MovieDeck";
-        hero.classList.remove("is-loading");
+        console.warn("Featured titles unavailable", e);
+    } finally {
+        if (seq === viewSeq) {
+            hero.classList.remove("is-loading");
+            hero.setAttribute("aria-busy", "false");
+            if (!dots.childElementCount) hero.style.display = "none";
+        }
     }
 }
 // --- "NOT OUT YET" ---------------------------------------------------------
@@ -405,10 +398,11 @@ function createPosterElement(m, type, className = "poster-card", { caption = tru
     else if (m.profile_path) src = `${IMG}${m.profile_path}`;
     else src = "https://via.placeholder.com/300x450?text=No+Image";
     
-    img.src = src;
-    img.className = className;
-    img.alt = m.title || m.name || "Movie Poster";
+    img.className = className + " skeleton";
+    img.onload = img.onerror = () => img.classList.remove("skeleton");
     img.loading = "lazy";
+    img.src = src;
+    img.alt = m.title || m.name || "Movie Poster";
     img.width = 200; // Hint for browser
     img.height = 300; // Hint for browser
     
@@ -475,12 +469,14 @@ let gridState = {
     title: ''
 };
 
+function posterSkeletons(count = 10) {
+    return '<div class="poster-wrapper placeholder" aria-hidden="true"><div class="poster-card skeleton"></div><div class="caption-skeleton skeleton"></div></div>'.repeat(count);
+}
+
 async function loadGrid(title, endpoint, type) {
     leaveWatch();
     viewSeq++;
     clearSearchUrl();
-    const loader = document.getElementById("global-loader");
-    if(loader) loader.classList.remove("hidden");
 
     gridState = {
         active: true,
@@ -501,17 +497,11 @@ async function loadGrid(title, endpoint, type) {
         <div class="category-row">
             <h2>${title}</h2>
             <div class="row-posters" id="grid-posters" style="flex-wrap:wrap; overflow:visible;"></div>
-            <div id="grid-loader" class="loader-container" style="display:none;">
-               <div class="loader"></div>
-            </div>
+            <div id="grid-loader" class="row-posters" style="flex-wrap:wrap" hidden>${posterSkeletons(6)}</div>
         </div>
     `;
     
     await loadMoreGrid();
-
-    setTimeout(() => {
-        if(loader) loader.classList.add("hidden");
-    }, 100);
 }
 
 async function loadMoreGrid() {
@@ -519,7 +509,7 @@ async function loadMoreGrid() {
     if (!document.getElementById("grid-posters")) { gridState.active = false; return; }
     if (gridState.loading) return;
     gridState.loading = true;
-    document.getElementById("grid-loader").style.display = "block";
+    document.getElementById("grid-loader").hidden = false;
     
     try {
         const url = gridState.endpoint.includes("?")
@@ -549,7 +539,7 @@ async function loadMoreGrid() {
     } finally {
         gridState.loading = false;
         const gridLoader = document.getElementById("grid-loader");
-        if (gridLoader) gridLoader.style.display = "none";
+        if (gridLoader) gridLoader.hidden = true;
     }
 }
 
@@ -606,6 +596,7 @@ function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = f
 
     const postersDiv = document.createElement("div");
     postersDiv.className = "row-posters";
+    postersDiv.innerHTML = posterSkeletons();
     if (top10) section.classList.add("top10-row");
 
     const tools = document.createElement("div");
@@ -2038,7 +2029,7 @@ function renderSearchState(kind, text) {
     const grid = document.getElementById('search-results');
     if (!grid) return;
     grid.innerHTML = kind === 'loading'
-        ? '<div class="search-empty"><div class="player-spinner"></div></div>'
+        ? posterSkeletons(12)
         : `<div class="search-empty"><i class="fas fa-magnifying-glass"></i><p>${text}</p></div>`;
 }
 
@@ -2139,7 +2130,7 @@ async function loadSearchDefault() {
     document.getElementById('search-default-title').textContent = filtered
         ? [genre, label || 'Titles', year && `from ${year}`].filter(Boolean).join(' ')
         : `Trending ${label || 'Now'}`;
-    grid.innerHTML = '<div class="search-empty"><div class="player-spinner"></div></div>';
+    grid.innerHTML = posterSkeletons(12);
 
     const get = async (path) => {
         const res = await fetch(`${BASE}${path}${path.includes('?') ? '&' : '?'}api_key=${KEY}`);
@@ -2591,6 +2582,8 @@ function openPlayer() {
     overlay.dataset.title = key;
     overlay.classList.add('is-open');
     document.body.classList.add('player-open');
+    const snow = document.getElementById('snowfall');
+    if (snow && snow.parentNode !== overlay) overlay.appendChild(snow);
     if (!sameTitle) overlay.scrollTop = 0;
     document.title = `${playbackState.title || 'Watch'} | MovieDeck`;
     const soon = document.getElementById('player-soon');
@@ -2719,6 +2712,8 @@ function closePlayerUI() {
     const listNav = document.getElementById('nav-list');
     if (listNav && listNav.classList.contains('active')) loadWishlist();
     document.body.classList.remove('player-open');
+    const snow = document.getElementById('snowfall');
+    if (snow) document.body.appendChild(snow);
     if (document.getElementById('history-section')) loadRecentlyViewed();
     toggleServerMenu(false);
     clearTimeout(veilTimer);
@@ -2880,7 +2875,7 @@ async function loadWatchEpisodes(season) {
     const tvId = playbackState.id;
     const list = document.getElementById('watch-episode-list');
     watchEpisodes = { id: tvId, season };
-    list.innerHTML = '<p class="we-empty">Loading episodes…</p>';
+    list.innerHTML = '<div class="episode-skeleton skeleton" aria-hidden="true"></div>'.repeat(3);
     try {
         const res = await fetch(`${BASE}/tv/${tvId}/season/${season}?api_key=${KEY}`);
         const data = await res.json();
@@ -3178,9 +3173,7 @@ async function loadExplore() {
         <div class="category-row">
             <h2 id="explore-heading">Explore Movies</h2>
             <div class="row-posters" id="explore-grid" style="flex-wrap:wrap; overflow:visible; min-height: 50vh;"></div>
-             <div id="explore-loader" style="text-align:center; padding:20px; display:none;">
-               <div class="skeleton" style="width:50px; height:50px; border-radius:50%; margin:auto;"></div>
-            </div>
+             <div id="explore-loader" class="row-posters" style="flex-wrap:wrap" hidden>${posterSkeletons(6)}</div>
         </div>
     `;
     
@@ -3256,8 +3249,6 @@ function updateGenreOptions() {
 }
 
 async function applyFilters() {
-    const loader = document.getElementById("global-loader");
-    if(loader) loader.classList.remove("hidden");
 
     exploreState.page = 1;
     exploreState.type = document.getElementById("filter-type").value;
@@ -3272,16 +3263,12 @@ async function applyFilters() {
         `Explore ${lang && lang.code ? lang.name + ' ' : ''}${exploreState.type === 'movie' ? 'Movies' : 'TV Series'}`;
         
     await loadMoreExplore();
-
-    setTimeout(() => {
-        if(loader) loader.classList.add("hidden");
-    }, 100);
 }
 
 async function loadMoreExplore() {
     if (exploreState.loading) return;
     exploreState.loading = true;
-    document.getElementById("explore-loader").style.display = "block";
+    document.getElementById("explore-loader").hidden = false;
     
     try {
         let url = `${BASE}/discover/${exploreState.type}?api_key=${KEY}&page=${exploreState.page}`;
@@ -3321,7 +3308,7 @@ async function loadMoreExplore() {
     } finally {
         exploreState.loading = false;
         const loader = document.getElementById("explore-loader");
-        if(loader) loader.style.display = "none";
+        if(loader) loader.hidden = true;
     }
 }
 

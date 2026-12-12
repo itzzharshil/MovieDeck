@@ -1,8 +1,11 @@
-const CACHE_NAME = "movie-deck-v17";
+const CACHE_NAME = "movie-deck-v18";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
   "/style.css",
+  "/ui.css",
+  "/assets/snowflake.svg",
+  "/assets/snowfield.svg",
   "/script.js",
   "/manifest.json",
   "https://cdn-icons-png.flaticon.com/512/2503/2503508.png"
@@ -44,7 +47,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req, url.pathname === "/assets/seo.css" && url.search === "?v=6" ? { cache: "no-cache" } : {})
+      fetch(req, url.pathname === "/assets/seo.css" ? { cache: "no-cache" } : {})
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

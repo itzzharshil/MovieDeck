@@ -107,8 +107,8 @@
         ]).then(ready, ready);
       })();
     </script>
-    <link rel="stylesheet" href="style.css?v=34" />
-    <link rel="stylesheet" href="ui.css?v=25" />
+    <link rel="stylesheet" href="style.css?v=35" />
+    <link rel="stylesheet" href="ui.css?v=26" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -130,12 +130,6 @@
     </script>
   </head>
   <body oncontextmenu="return false;" onselectstart="return false;" ondragstart="return false;">
-    <div id="global-loader">
-        <div class="loader-content">
-            <div class="logo-loader">MovieDeck</div>
-        </div>
-    </div>
-
     <!-- <div id="adblock-msg" class="adblock-overlay">
         <div class="adblock-card">
             <div class="adblock-icon-large">
@@ -268,15 +262,14 @@
         </ul>
     </div>
 
-    <header class="hero" id="hero">
+    <header class="hero is-loading" id="hero" aria-busy="true">
       <div class="hero-overlay"></div>
       <div class="hero-dots" id="hero-dots" aria-label="Featured titles"></div>
       <div class="hero-content" id="hero-content-box">
         <p class="hero-eyebrow" id="hero-eyebrow"></p>
-        <h1 class="hero-title" id="hero-title">MovieDeck</h1>
+        <h1 class="hero-title" id="hero-title"></h1>
         <div class="hero-chips" id="hero-chips"></div>
         <p class="hero-desc" id="hero-desc">
-          Discover trending movies and series, watch trailers and keep a watchlist, all in one place.
         </p>
         <div id="hero-buttons" class="hero-buttons" style="display: none;">
           <button class="btn btn-white hero-play" onclick="playMedia(window.currentHeroItem)">
@@ -574,6 +567,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
-    <script src="script.js?v=58" defer></script>
+    <script src="script.js?v=59" defer></script>
   </body>
 </html>
