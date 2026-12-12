@@ -3840,7 +3840,7 @@ function placeMenu(panel, anchor) {
         const h = panel.offsetHeight;
         panel.style.top = `${Math.round(Math.max(12, Math.min(r.top - 6, innerHeight - h - 12)))}px`;
     } else {
-        panel.style.top = `${Math.round(r.bottom + 10)}px`;
+        panel.style.top = `${Math.max(12, Math.min(r.bottom + 10, innerHeight - panel.offsetHeight - 12))}px`;
         if (!(innerWidth <= 768 && panel.id === 'surprise-dropdown')) {
             panel.style.right = `${Math.round(Math.max(12, innerWidth - r.right))}px`;
         }
@@ -3849,14 +3849,17 @@ function placeMenu(panel, anchor) {
 
 function menuAnchor(e, fallback) {
     const t = e && (e.currentTarget && e.currentTarget !== window ? e.currentTarget : e.target);
-    return (t && t.closest && t.closest('.side-link, .profile-icon, .surprise-box')) || document.querySelector(fallback);
+    return (t && t.closest && t.closest('.side-link, .profile-icon, .surprise-box, .watch-surprise')) || document.querySelector(fallback);
 }
 
 function markMenuButtons() {
     const open = (sel) => { const p = document.querySelector(sel); return !!(p && p.classList.contains('show')); };
-    const s = document.getElementById('side-surprise');
+    const expanded = open('#surprise-dropdown');
     const g = document.getElementById('side-settings');
-    if (s) { s.classList.toggle('is-open', open('#surprise-dropdown')); s.setAttribute('aria-expanded', open('#surprise-dropdown')); }
+    document.querySelectorAll('#side-surprise, #watch-surprise').forEach(button => {
+        button.classList.toggle('is-open', expanded);
+        button.setAttribute('aria-expanded', expanded);
+    });
     if (g) { g.classList.toggle('is-open', open('.profile-dropdown')); g.setAttribute('aria-expanded', open('.profile-dropdown')); }
 }
 document.addEventListener('click', () => setTimeout(markMenuButtons, 0));
@@ -4205,7 +4208,7 @@ function isShown(id) {
 
 function closeTopmost() {
     const menus = document.querySelectorAll('.profile-dropdown.show, .surprise-panel.show');
-    if (menus.length) { menus.forEach(d => d.classList.remove('show')); return true; }
+    if (menus.length) { menus.forEach(d => d.classList.remove('show')); markMenuButtons(); return true; }
     const picker = document.getElementById('src-picker');
     if (picker && picker.classList.contains('is-open')) {
         toggleServerMenu(false);

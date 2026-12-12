@@ -108,7 +108,7 @@
       })();
     </script>
     <link rel="stylesheet" href="style.css?v=35" />
-    <link rel="stylesheet" href="ui.css?v=26" />
+    <link rel="stylesheet" href="ui.css?v=27" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -373,6 +373,11 @@
             <span id="video-title" class="player-title"></span>
             <span id="video-subtitle" class="player-subtitle"></span>
           </div>
+          <button type="button" id="watch-surprise" class="watch-surprise" onclick="toggleSurprise(event)"
+                  aria-label="Surprise Me" title="Surprise Me" aria-haspopup="dialog"
+                  aria-controls="surprise-dropdown" aria-expanded="false">
+            <i class="fas fa-dice" aria-hidden="true"></i>
+          </button>
         </header>
 
         <div class="player-stage">
@@ -567,6 +572,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
-    <script src="script.js?v=59" defer></script>
+    <script src="script.js?v=60" defer></script>
   </body>
 </html>

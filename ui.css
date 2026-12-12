@@ -656,7 +656,7 @@ body.side-collapsed .watch-nav-toggle i { transform: rotate(180deg); }
   gap: 10px;
   min-height: 40px;
 }
-.watch-back {
+.watch-back, .watch-surprise {
   flex: none;
   width: 38px;
   height: 38px;
@@ -670,7 +670,11 @@ body.side-collapsed .watch-nav-toggle i { transform: rotate(180deg); }
   cursor: pointer;
   transition: background-color 150ms ease, transform 160ms var(--ease-out);
 }
-.watch-back:active { transform: scale(0.94); }
+.watch-surprise { display: none; margin-left: auto; }
+@media (max-width: 1024px) {
+  .watch-surprise { display: grid; }
+}
+.watch-back:active, .watch-surprise:active { transform: scale(0.94); }
 .watch .player-title { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; }
 .watch .player-subtitle { font-size: 0.8rem; color: var(--muted); }
 
@@ -812,6 +816,7 @@ body.side-collapsed .watch-nav-toggle i { transform: rotate(180deg); }
 .srv:focus-visible,
 .now-btn:focus-visible,
 .watch-back:focus-visible,
+.watch-surprise:focus-visible,
 .we-ep:focus-visible,
 .ws-trailer:focus-visible,
 .ws-person:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -1399,6 +1404,8 @@ body > .surprise-panel {
   background: var(--surface-1);
   box-shadow: inset 0 0 0 1px var(--line-strong), 0 24px 50px rgba(0, 0, 0, 0.55);
 }
+/* Watch is at 6000 and its sidebar at 6100. */
+body.player-open > .surprise-panel { z-index: 6200; }
 body > .profile-dropdown.from-side,
 body > .surprise-panel.from-side { right: auto; transform-origin: top left; }
 body > .profile-dropdown.from-side:not(.show),
