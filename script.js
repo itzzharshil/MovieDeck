@@ -4412,3 +4412,23 @@ document.addEventListener('click', function (e) {
     }, 4000);
 })();
 
+
+// Stagger the starting positions so the snow is already falling on arrival.
+(function initSnowfall() {
+    const layer = document.createElement('div');
+    layer.id = 'snowfall';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 72; i++) {
+        const flake = document.createElement('span');
+        const depth = Math.random();
+        const duration = 24 - depth * 14;
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.setProperty('--size', 1.5 + depth * 3 + 'px');
+        flake.style.setProperty('--drift', 12 + Math.random() * 34 + 'px');
+        flake.style.opacity = 0.25 + depth * 0.5;
+        flake.style.animationDuration = duration + 's';
+        flake.style.animationDelay = -Math.random() * duration + 's';
+        layer.appendChild(flake);
+    }
+    document.body.appendChild(layer);
+})();

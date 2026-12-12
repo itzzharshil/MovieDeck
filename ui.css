@@ -2056,3 +2056,36 @@ html.in-app .app-banner { display: none !important; }
 .mobile-nav-links a { display: block; color: inherit; text-decoration: none; }
 .mobile-nav-links li:hover a { color: var(--primary); }
 
+
+/* Snow stays behind dialogs and never intercepts taps. */
+#snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+#snowfall span {
+  position: absolute;
+  top: -8px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px #d5edff88;
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  28% { transform: translate3d(var(--drift), 28vh, 0); }
+  65% { transform: translate3d(-10px, 65vh, 0); }
+  100% { transform: translate3d(var(--drift), calc(100vh + 16px), 0); }
+}
+body.player-open #snowfall { display: none; }
+@media (max-width: 640px) {
+  #snowfall span:nth-child(n+31) { display: none; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  #snowfall { display: none; }
+}
