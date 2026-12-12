@@ -2362,6 +2362,18 @@ const SERVERS = [
         movie: (id) => `https://vaplayer.ru/embed/movie/${id}`,
         tv: (id, s, e) => `https://vaplayer.ru/embed/tv/${id}/${s}/${e}`,
     },
+    {
+        key: 'vidstuck',
+        host: 'VidStuck',
+        movie: (id) => `https://vidstuck.cc/embed/movie/${id}`,
+        tv: (id, s, e) => `https://vidstuck.cc/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        key: 'vidmario',
+        host: 'VidMario',
+        movie: (id) => `https://player.vidmario.net/embed/movie/${id}`,
+        tv: (id, s, e) => `https://player.vidmario.net/embed/tv/${id}/${s}/${e}`,
+    },
 ];
 
 const SERVER_PREF_KEY = 'preferred_server';
