@@ -774,7 +774,7 @@ function renderSettings() {
     setSwitch('set-panel', !document.getElementById('video-overlay').classList.contains('side-hidden'));
 
     const sel = document.getElementById('set-server');
-    sel.innerHTML = SERVERS.map((sv, i) => `<option value="${sv.key}">${i + 1} · ${sv.host}${sv.downloads ? ' · Downloads' : ''}${i === 0 ? ' (recommended)' : ''}</option>`).join('');
+    sel.innerHTML = SERVERS.map((sv, i) => `<option value="${sv.key}">${i + 1} · ${sv.host}${sv.downloads ? ' · Downloads' : ''}${sv.key === DEFAULT_SERVER ? ' (recommended)' : ''}</option>`).join('');
     sel.value = playbackState.server;
 
     document.getElementById('set-count-history').textContent = readHistory().filter(m => !m.done).length;
@@ -784,6 +784,7 @@ function renderSettings() {
 function setDefaultServer(key) {
     playbackState.server = key;
     savePreferredServer(key);
+    preconnectPlayer();
     showToast(`Server ${serverIndex(key) + 1} will be tried first`);
 }
 
@@ -2376,6 +2377,7 @@ const SERVERS = [
     },
 ];
 
+const DEFAULT_SERVER = 'vidlink';
 const SERVER_PREF_KEY = 'preferred_server';
 
 function loadPreferredServer() {
@@ -2383,7 +2385,7 @@ function loadPreferredServer() {
         const saved = localStorage.getItem(SERVER_PREF_KEY);
         if (SERVERS.some(s => s.key === saved)) return saved;
     } catch (e) {}
-    return SERVERS[0].key;
+    return DEFAULT_SERVER;
 }
 
 function savePreferredServer(key) {
@@ -2404,6 +2406,18 @@ function serverIndex(key = playbackState.server) {
     const i = SERVERS.findIndex(s => s.key === key);
     return i === -1 ? 0 : i;
 }
+
+// Warm only the selected player's connection, without requesting a title.
+function preconnectPlayer() {
+    const origin = new URL(SERVERS[serverIndex()].movie(1)).origin;
+    if (document.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    document.head.appendChild(link);
+}
+
+preconnectPlayer();
 
 function currentResumePoint() {
     const { type, id, season, episode } = playbackState;
@@ -2491,15 +2505,17 @@ function freshVideoFrame(url) {
 
 function updateIframeSource() {
     const url = getEmbedUrl();
-    const iframe = freshVideoFrame(null);
+    clearTimeout(veilTimer);
+    const iframe = freshVideoFrame(url);
     if (iframe) {
         showVeil();
-        // Some providers fire `load` late (they keep streaming resources), so
-        // never keep the veil over a usable player for more than a few seconds.
-        clearTimeout(veilTimer);
-        veilTimer = setTimeout(hideVeil, 4000);
-        iframe.onload = () => { if (iframe.src && iframe.src !== 'about:blank') hideVeil(); };
-        iframe.src = url; // a fresh, never-navigated frame: no history entry
+        // Third-party resources can delay load long after controls are usable.
+        veilTimer = setTimeout(hideVeil, 800);
+        iframe.onload = () => {
+            if (!iframe.isConnected) return;
+            clearTimeout(veilTimer);
+            hideVeil();
+        };
     }
     const extLink = document.getElementById('video-external-link');
     if (extLink) extLink.href = url;
@@ -2574,8 +2590,6 @@ function openPlayer() {
     document.body.classList.add('player-open');
     if (!sameTitle) overlay.scrollTop = 0;
     document.title = `${playbackState.title || 'Watch'} | MovieDeck`;
-    updateVideoControls();
-    renderWatchInfo();
     const soon = document.getElementById('player-soon');
     if (playbackState.upcoming) {
         clearTimeout(veilTimer);
@@ -2594,6 +2608,8 @@ function openPlayer() {
         if (ext) ext.style.display = '';
         updateIframeSource();
     }
+    updateVideoControls();
+    renderWatchInfo();
 }
 
 async function playMedia(item) {
