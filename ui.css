@@ -2068,19 +2068,17 @@ html.in-app .app-banner { display: none !important; }
 }
 #snowfall span {
   position: absolute;
-  top: -8px;
+  top: -26px;
   width: var(--size);
   height: var(--size);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 4px #d5edff88;
+  background: url("assets/snowflake.svg") center / contain no-repeat;
   animation: snow-fall linear infinite;
 }
 @keyframes snow-fall {
-  0% { transform: translate3d(0, 0, 0); }
-  28% { transform: translate3d(var(--drift), 28vh, 0); }
-  65% { transform: translate3d(-10px, 65vh, 0); }
-  100% { transform: translate3d(var(--drift), calc(100vh + 16px), 0); }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  28% { transform: translate3d(var(--drift), 28vh, 0) rotate(calc(var(--spin) * .28)); }
+  65% { transform: translate3d(-10px, 65vh, 0) rotate(calc(var(--spin) * .65)); }
+  100% { transform: translate3d(var(--drift), calc(100vh + 52px), 0) rotate(var(--spin)); }
 }
 body.player-open #snowfall { display: none; }
 @media (max-width: 640px) {
