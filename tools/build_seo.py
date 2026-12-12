@@ -183,7 +183,7 @@ def write_if_changed(path, content):
     return True
 
 
-FAVICON = "/assets/icons/favicon.svg"
+FAVICON = "/assets/icons/mono.svg"
 
 
 def head(title, desc, canonical, image, og_type="website", ld=None):
@@ -200,7 +200,7 @@ def head(title, desc, canonical, image, og_type="website", ld=None):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canonical)}">
-<meta name="theme-color" content="#0b0b12">
+<meta name="theme-color" content="#000000">
 <meta property="og:site_name" content="MovieDeck">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
@@ -216,7 +216,7 @@ def head(title, desc, canonical, image, og_type="website", ld=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/seo.css?v=6">{lds}
+<link rel="stylesheet" href="/assets/seo.css?v=7">{lds}
 </head>
 <body>
 <header class="top">

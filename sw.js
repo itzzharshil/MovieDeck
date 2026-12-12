@@ -1,4 +1,4 @@
-const CACHE_NAME = "movie-deck-v16";
+const CACHE_NAME = "movie-deck-v17";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, url.pathname === "/assets/seo.css" && url.search === "?v=6" ? { cache: "no-cache" } : {})
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

@@ -2318,8 +2318,8 @@ const SERVERS = [
     {
         key: 'vidlink',
         host: 'VidLink',
-        movie: (id) => `https://vidlink.pro/movie/${id}?autoplay=true&primaryColor=ff007f`,
-        tv: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&primaryColor=ff007f`,
+        movie: (id) => `https://vidlink.pro/movie/${id}?autoplay=true&primaryColor=ffffff`,
+        tv: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&primaryColor=ffffff`,
         resumesItself: true, // VidLink remembers the position on its own
         reportsProgress: true,
     },
@@ -4154,7 +4154,7 @@ async function playRandom(forcedType = null, genreNames = []) {
             inner.style.transform = 'rotateY(3780deg)';
 
             if (window.confetti) {
-                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: [getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ff007f', '#ffffff'] });
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: [getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ffffff', '#888888'] });
             }
             setTimeout(() => {
                 overlay.classList.remove('show');
@@ -4394,7 +4394,7 @@ document.addEventListener('click', function (e) {
         bar.setAttribute('role', 'region');
         bar.setAttribute('aria-label', 'MovieDeck for Android');
         bar.innerHTML =
-            '<img src="/assets/icons/app-icon-192.png" alt="">' +
+            '<img src="/assets/icons/icon-192.png" alt="">' +
             '<div class="ab-text"><strong>MovieDeck app</strong><span>Free for Android</span></div>' +
             '<a class="ab-get" href="/app/">Get app</a>' +
             '<button type="button" class="ab-close" aria-label="Not now"><i class="fas fa-times"></i></button>';
