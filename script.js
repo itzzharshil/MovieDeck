@@ -774,7 +774,7 @@ function renderSettings() {
     setSwitch('set-panel', !document.getElementById('video-overlay').classList.contains('side-hidden'));
 
     const sel = document.getElementById('set-server');
-    sel.innerHTML = SERVERS.map((sv, i) => `<option value="${sv.key}">${i + 1} · ${sv.host}${i === 0 ? ' (recommended)' : ''}</option>`).join('');
+    sel.innerHTML = SERVERS.map((sv, i) => `<option value="${sv.key}">${i + 1} · ${sv.host}${sv.downloads ? ' · Downloads' : ''}${i === 0 ? ' (recommended)' : ''}</option>`).join('');
     sel.value = playbackState.server;
 
     document.getElementById('set-count-history').textContent = readHistory().filter(m => !m.done).length;
@@ -2301,8 +2301,7 @@ window.addEventListener("scroll", () => {
 });
 
 // --- PLAYER & SERVERS ---------------------------------------------------
-// Only servers verified to load inside an iframe (Nov 2026). All take TMDB ids.
-// Sources: the same providers StreamEx and CineHD use.
+// All providers accept TMDB IDs. Keep existing server numbers stable.
 const SERVERS = [
     {
         key: 'vidfast',
@@ -2343,6 +2342,25 @@ const SERVERS = [
         host: 'PrimeSrc',
         movie: (id) => `https://primesrc.me/embed/movie?tmdb=${id}`,
         tv: (id, s, e) => `https://primesrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`,
+    },
+    {
+        key: 'vidgold',
+        host: 'VidGold',
+        movie: (id) => `https://player.vidgold.net/embed/movie/${id}`,
+        tv: (id, s, e) => `https://player.vidgold.net/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        key: 'vidrift',
+        host: 'VidRift',
+        downloads: true,
+        movie: (id) => `https://embed.vidrift.net/embed/movie/${id}?download=1`,
+        tv: (id, s, e) => `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?download=1`,
+    },
+    {
+        key: 'vidapi',
+        host: 'VidAPI',
+        movie: (id) => `https://vaplayer.ru/embed/movie/${id}`,
+        tv: (id, s, e) => `https://vaplayer.ru/embed/tv/${id}/${s}/${e}`,
     },
 ];
 
@@ -2395,9 +2413,10 @@ function renderServerMenu() {
     menu.innerHTML = SERVERS.map((s, i) => `
         <button type="button" class="srv${i === active ? ' is-active' : ''}" role="option"
                 aria-selected="${i === active}" onclick="switchServer('${s.key}')"
-                title="Server ${i + 1}${s.reportsProgress ? ' · remembers where you stopped' : ''}">
+                title="Server ${i + 1}${s.reportsProgress ? ' · remembers where you stopped' : ''}${s.downloads ? ' · Downloads when available' : ''}">
             <span class="srv-num">${i + 1}</span>
             <span class="srv-name">${s.host}</span>
+            ${s.downloads ? '<i class="fas fa-download srv-resume" role="img" aria-label="Downloads when available"></i>' : ''}
             ${s.reportsProgress ? '<i class="fas fa-clock-rotate-left srv-resume" aria-label="Remembers where you stopped"></i>' : ''}
         </button>`).join('');
     const current = document.getElementById('src-current');
