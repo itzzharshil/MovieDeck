@@ -30,13 +30,13 @@ let heroInterval;
 
 const currentProfileId = 'user_default'; 
 
-window.onload = () => {
+document.addEventListener("DOMContentLoaded", () => {
     if (!sessionStorage.getItem("fixed_v1")) {
         sessionStorage.setItem("fixed_v1", "true");
     }
     init();
-    setTimeout(showAdblockMsg, 2000); 
-};
+    setTimeout(showAdblockMsg, 2000);
+});
 
 function showAdblockMsg() {
     const msg = document.getElementById("adblock-msg");
@@ -183,8 +183,6 @@ async function loadContent(type) {
     clearSearchUrl();
     gridState.active = false;
     if (rowObserver) rowObserver.disconnect();
-    const loader = document.getElementById("global-loader");
-    if(loader) loader.classList.remove("hidden");
     
     const container = document.getElementById("main-content");
     document.getElementById("hero").style.display = "flex";
@@ -205,67 +203,56 @@ async function loadContent(type) {
         heroPromise = setupHeroSlideshow("/trending/movie/day");
     }
 
-    setTimeout(async () => {
-        if (seq !== viewSeq) { if (loader) loader.classList.add("hidden"); return; }
-        let promises = [];
-        if (heroPromise) promises.push(heroPromise);
+    const promises = [];
+    if (heroPromise) promises.push(heroPromise);
 
-        // The first rows load right away; the rest as you scroll to them.
-        const rows = [];
-        const add = (title, endpoint, rowType, style) => rows.push([title, endpoint, rowType, style]);
+    // The first rows load right away; the rest as you scroll to them.
+    const rows = [];
+    const add = (title, endpoint, rowType, style) => rows.push([title, endpoint, rowType, style]);
 
-        // About eight rows per page; every other genre is one tap away in Explore.
-        if (type === "home") {
-            add("Top 10 This Week", "/trending/all/week", null, "top10");
-            add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
-            add("South Indian", southIndianRecentEndpoint(), "movie");
-            add("Pan-India Hits", "/discover/movie?with_original_language=ta|te|ml|kn&sort_by=popularity.desc&vote_count.gte=150", "movie");
-            add("Popular Series", "/tv/popular", "tv");
-            add("Action", genreRow('movie', 28), "movie");
-            add("Sci-Fi", genreRow('movie', 878), "movie");
-            add("Comedy", genreRow('movie', 35), "movie");
-            add("Horror", genreRow('movie', 27), "movie");
-        } else if (type === "tv") {
-            add("Top 10 Series This Week", "/trending/tv/week", "tv", "top10");
-            add("Popular Series", "/tv/popular", "tv");
-            add("Airing This Week", "/tv/on_the_air", "tv");
-            add("Indian Web Series", "/discover/tv?with_original_language=hi|ta|te|ml|kn&sort_by=vote_count.desc", "tv");
-            add("K-Drama", "/discover/tv?with_original_language=ko&with_genres=18&sort_by=popularity.desc&vote_count.gte=30", "tv");
-            add("Anime", "/discover/tv?with_original_language=ja&with_genres=16&sort_by=popularity.desc&vote_count.gte=30", "tv");
-            add("Crime", genreRow('tv', 80), "tv");
-            add("Comedy", genreRow('tv', 35), "tv");
-        } else if (type === "movie") {
-            add("Top 10 Movies This Week", "/trending/movie/week", "movie", "top10");
-            add("Popular Movies", "/movie/popular", "movie");
-            add("Now Playing", "/movie/now_playing", "movie");
-            add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
-            add("Top Rated Movies", "/movie/top_rated", "movie");
-            add("Action", genreRow('movie', 28), "movie");
-            add("Comedy", genreRow('movie', 35), "movie");
-            add("Thriller", genreRow('movie', 53), "movie");
-        }
+    // About eight rows per page; every other genre is one tap away in Explore.
+    if (type === "home") {
+        add("Top 10 This Week", "/trending/all/week", null, "top10");
+        add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
+        add("South Indian", southIndianRecentEndpoint(), "movie");
+        add("Pan-India Hits", "/discover/movie?with_original_language=ta|te|ml|kn&sort_by=popularity.desc&vote_count.gte=150", "movie");
+        add("Popular Series", "/tv/popular", "tv");
+        add("Action", genreRow('movie', 28), "movie");
+        add("Sci-Fi", genreRow('movie', 878), "movie");
+        add("Comedy", genreRow('movie', 35), "movie");
+        add("Horror", genreRow('movie', 27), "movie");
+    } else if (type === "tv") {
+        add("Top 10 Series This Week", "/trending/tv/week", "tv", "top10");
+        add("Popular Series", "/tv/popular", "tv");
+        add("Airing This Week", "/tv/on_the_air", "tv");
+        add("Indian Web Series", "/discover/tv?with_original_language=hi|ta|te|ml|kn&sort_by=vote_count.desc", "tv");
+        add("K-Drama", "/discover/tv?with_original_language=ko&with_genres=18&sort_by=popularity.desc&vote_count.gte=30", "tv");
+        add("Anime", "/discover/tv?with_original_language=ja&with_genres=16&sort_by=popularity.desc&vote_count.gte=30", "tv");
+        add("Crime", genreRow('tv', 80), "tv");
+        add("Comedy", genreRow('tv', 35), "tv");
+    } else if (type === "movie") {
+        add("Top 10 Movies This Week", "/trending/movie/week", "movie", "top10");
+        add("Popular Movies", "/movie/popular", "movie");
+        add("Now Playing", "/movie/now_playing", "movie");
+        add("Bollywood", "/discover/movie?with_original_language=hi&sort_by=popularity.desc&vote_count.gte=50", "movie");
+        add("Top Rated Movies", "/movie/top_rated", "movie");
+        add("Action", genreRow('movie', 28), "movie");
+        add("Comedy", genreRow('movie', 35), "movie");
+        add("Thriller", genreRow('movie', 53), "movie");
+    }
 
-        rows.forEach(([title, endpoint, rowType, style], i) => {
-            promises.push(createRow(title, endpoint, rowType, { lazy: i >= 4, top10: style === "top10" }));
-            if (i === 0) loadRecentlyViewed(); // Continue Watching sits under the first row
-        });
-        if (type === "home") addHomeExtras();
+    rows.forEach(([title, endpoint, rowType, style], i) => {
+        promises.push(createRow(title, endpoint, rowType, { lazy: i >= 4, top10: style === "top10" }));
+        if (i === 0) loadRecentlyViewed(); // Continue Watching sits under the first row
+    });
+    if (type === "home") addHomeExtras();
 
-        // Show the page as soon as the hero is ready (or after 2.5s at most);
-        // the rows keep filling in behind it. Faster first paint for people
-        // and for search engines measuring load speed.
-        Promise.race([heroPromise || Promise.resolve(), new Promise(r => setTimeout(r, 2500))])
-            .then(() => { if (loader && seq === viewSeq) loader.classList.add("hidden"); });
+    await Promise.all(promises);
 
-        await Promise.all(promises);
-    
-        const mainContainer = document.getElementById("main-content");
-        if (mainContainer && seq === viewSeq) {
-            mainContainer.style.marginTop = "";
-        }
-
-        if(loader) loader.classList.add("hidden");
-    }, 100);
+    const mainContainer = document.getElementById("main-content");
+    if (mainContainer && seq === viewSeq) {
+        mainContainer.style.marginTop = "";
+    }
 }
 
 const HERO_DELAY = 8000;
@@ -289,6 +276,8 @@ async function setupHeroSlideshow(endpoint) {
     const heroButtons = document.getElementById("hero-buttons");
     const dots = document.getElementById("hero-dots");
 
+    const seq = viewSeq;
+    hero.setAttribute("aria-busy", "true");
     hero.classList.add("is-loading");
     heroButtons.style.display = "none";
     dots.innerHTML = "";
@@ -304,7 +293,7 @@ async function setupHeroSlideshow(endpoint) {
             .filter(m => m.backdrop_path && m.overview)
             .slice(0, 6)
             .map(m => ({ ...m, media_type: m.media_type || type }));
-        if (!items.length) return;
+        if (seq !== viewSeq || !items.length) return;
 
         // Warm the cache so switching slides doesn't flash.
         items.forEach(m => { const i = new Image(); i.src = `${BACK}${m.backdrop_path}`; });
@@ -339,12 +328,16 @@ async function setupHeroSlideshow(endpoint) {
             d.onclick = () => { show(i); start(); };
             dots.appendChild(d);
         });
-        hero.classList.remove("is-loading");
         show(0);
         start();
     } catch (e) {
-        heroTitle.textContent = "MovieDeck";
-        hero.classList.remove("is-loading");
+        console.warn("Featured titles unavailable", e);
+    } finally {
+        if (seq === viewSeq) {
+            hero.classList.remove("is-loading");
+            hero.setAttribute("aria-busy", "false");
+            if (!dots.childElementCount) hero.style.display = "none";
+        }
     }
 }
 // --- "NOT OUT YET" ---------------------------------------------------------
@@ -362,10 +355,13 @@ function formatReleaseDate(iso, withYear) {
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(withYear || !sameYear ? { year: 'numeric' } : {}) });
 }
 
-// Returns null if it's out, else { date, short: "Out 12 Dec", long: "Releases 12 Dec 2026" }.
+// Keep scheduled air dates for series and episodes.
 function releaseStatus(m, dateField) {
     const date = dateField || (m && (m.release_date || m.first_air_date)) || '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= todayISO()) return null;
+    if (m && (m.media_type === 'movie' || (!m.media_type && m.release_date))) {
+        return { date, short: 'Unreleased', long: 'Unreleased' };
+    }
     return { date, short: `Out ${formatReleaseDate(date)}`, long: `Releases ${formatReleaseDate(date, true)}` };
 }
 
@@ -402,10 +398,11 @@ function createPosterElement(m, type, className = "poster-card", { caption = tru
     else if (m.profile_path) src = `${IMG}${m.profile_path}`;
     else src = "https://via.placeholder.com/300x450?text=No+Image";
     
-    img.src = src;
-    img.className = className;
-    img.alt = m.title || m.name || "Movie Poster";
+    img.className = className + " skeleton";
+    img.onload = img.onerror = () => img.classList.remove("skeleton");
     img.loading = "lazy";
+    img.src = src;
+    img.alt = m.title || m.name || "Movie Poster";
     img.width = 200; // Hint for browser
     img.height = 300; // Hint for browser
     
@@ -472,12 +469,14 @@ let gridState = {
     title: ''
 };
 
+function posterSkeletons(count = 10) {
+    return '<div class="poster-wrapper placeholder" aria-hidden="true"><div class="poster-card skeleton"></div><div class="caption-skeleton skeleton"></div></div>'.repeat(count);
+}
+
 async function loadGrid(title, endpoint, type) {
     leaveWatch();
     viewSeq++;
     clearSearchUrl();
-    const loader = document.getElementById("global-loader");
-    if(loader) loader.classList.remove("hidden");
 
     gridState = {
         active: true,
@@ -498,17 +497,11 @@ async function loadGrid(title, endpoint, type) {
         <div class="category-row">
             <h2>${title}</h2>
             <div class="row-posters" id="grid-posters" style="flex-wrap:wrap; overflow:visible;"></div>
-            <div id="grid-loader" class="loader-container" style="display:none;">
-               <div class="loader"></div>
-            </div>
+            <div id="grid-loader" class="row-posters" style="flex-wrap:wrap" hidden>${posterSkeletons(6)}</div>
         </div>
     `;
     
     await loadMoreGrid();
-
-    setTimeout(() => {
-        if(loader) loader.classList.add("hidden");
-    }, 100);
 }
 
 async function loadMoreGrid() {
@@ -516,7 +509,7 @@ async function loadMoreGrid() {
     if (!document.getElementById("grid-posters")) { gridState.active = false; return; }
     if (gridState.loading) return;
     gridState.loading = true;
-    document.getElementById("grid-loader").style.display = "block";
+    document.getElementById("grid-loader").hidden = false;
     
     try {
         const url = gridState.endpoint.includes("?")
@@ -546,7 +539,7 @@ async function loadMoreGrid() {
     } finally {
         gridState.loading = false;
         const gridLoader = document.getElementById("grid-loader");
-        if (gridLoader) gridLoader.style.display = "none";
+        if (gridLoader) gridLoader.hidden = true;
     }
 }
 
@@ -603,6 +596,7 @@ function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = f
 
     const postersDiv = document.createElement("div");
     postersDiv.className = "row-posters";
+    postersDiv.innerHTML = posterSkeletons();
     if (top10) section.classList.add("top10-row");
 
     const tools = document.createElement("div");
@@ -774,7 +768,7 @@ function renderSettings() {
     setSwitch('set-panel', !document.getElementById('video-overlay').classList.contains('side-hidden'));
 
     const sel = document.getElementById('set-server');
-    sel.innerHTML = SERVERS.map((sv, i) => `<option value="${sv.key}">${i + 1} · ${sv.host}${i === 0 ? ' (recommended)' : ''}</option>`).join('');
+    sel.innerHTML = SERVERS.map((sv, i) => `<option value="${sv.key}">${i + 1} · ${sv.host}${sv.downloads ? ' · Downloads' : ''}${sv.key === DEFAULT_SERVER ? ' (recommended)' : ''}</option>`).join('');
     sel.value = playbackState.server;
 
     document.getElementById('set-count-history').textContent = readHistory().filter(m => !m.done).length;
@@ -784,6 +778,7 @@ function renderSettings() {
 function setDefaultServer(key) {
     playbackState.server = key;
     savePreferredServer(key);
+    preconnectPlayer();
     showToast(`Server ${serverIndex(key) + 1} will be tried first`);
 }
 
@@ -1380,7 +1375,7 @@ function updateModalPlayLabel(m, type) {
         if (upcoming) dateEl.textContent = upcoming.long;
     }
     if (upcoming) {
-        label.textContent = 'Not out yet';
+        label.textContent = type === 'movie' ? 'Unreleased' : 'Not out yet';
         watchModalButtons();
         requestAnimationFrame(fitModalButtons);
         return;
@@ -2034,7 +2029,7 @@ function renderSearchState(kind, text) {
     const grid = document.getElementById('search-results');
     if (!grid) return;
     grid.innerHTML = kind === 'loading'
-        ? '<div class="search-empty"><div class="player-spinner"></div></div>'
+        ? posterSkeletons(12)
         : `<div class="search-empty"><i class="fas fa-magnifying-glass"></i><p>${text}</p></div>`;
 }
 
@@ -2135,7 +2130,7 @@ async function loadSearchDefault() {
     document.getElementById('search-default-title').textContent = filtered
         ? [genre, label || 'Titles', year && `from ${year}`].filter(Boolean).join(' ')
         : `Trending ${label || 'Now'}`;
-    grid.innerHTML = '<div class="search-empty"><div class="player-spinner"></div></div>';
+    grid.innerHTML = posterSkeletons(12);
 
     const get = async (path) => {
         const res = await fetch(`${BASE}${path}${path.includes('?') ? '&' : '?'}api_key=${KEY}`);
@@ -2301,8 +2296,7 @@ window.addEventListener("scroll", () => {
 });
 
 // --- PLAYER & SERVERS ---------------------------------------------------
-// Only servers verified to load inside an iframe (Nov 2026). All take TMDB ids.
-// Sources: the same providers StreamEx and CineHD use.
+// All providers accept TMDB IDs. Keep existing server numbers stable.
 const SERVERS = [
     {
         key: 'vidfast',
@@ -2315,8 +2309,8 @@ const SERVERS = [
     {
         key: 'vidlink',
         host: 'VidLink',
-        movie: (id) => `https://vidlink.pro/movie/${id}?autoplay=true&primaryColor=ff007f`,
-        tv: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&primaryColor=ff007f`,
+        movie: (id) => `https://vidlink.pro/movie/${id}?autoplay=true&primaryColor=ffffff`,
+        tv: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&primaryColor=ffffff`,
         resumesItself: true, // VidLink remembers the position on its own
         reportsProgress: true,
     },
@@ -2344,8 +2338,40 @@ const SERVERS = [
         movie: (id) => `https://primesrc.me/embed/movie?tmdb=${id}`,
         tv: (id, s, e) => `https://primesrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`,
     },
+    {
+        key: 'vidgold',
+        host: 'VidGold',
+        movie: (id) => `https://player.vidgold.net/embed/movie/${id}`,
+        tv: (id, s, e) => `https://player.vidgold.net/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        key: 'vidrift',
+        host: 'VidRift',
+        downloads: true,
+        movie: (id) => `https://embed.vidrift.net/embed/movie/${id}?download=1`,
+        tv: (id, s, e) => `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?download=1`,
+    },
+    {
+        key: 'vidapi',
+        host: 'VidAPI',
+        movie: (id) => `https://vaplayer.ru/embed/movie/${id}`,
+        tv: (id, s, e) => `https://vaplayer.ru/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        key: 'vidstuck',
+        host: 'VidStuck',
+        movie: (id) => `https://vidstuck.cc/embed/movie/${id}`,
+        tv: (id, s, e) => `https://vidstuck.cc/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        key: 'vidmario',
+        host: 'VidMario',
+        movie: (id) => `https://player.vidmario.net/embed/movie/${id}`,
+        tv: (id, s, e) => `https://player.vidmario.net/embed/tv/${id}/${s}/${e}`,
+    },
 ];
 
+const DEFAULT_SERVER = 'vidlink';
 const SERVER_PREF_KEY = 'preferred_server';
 
 function loadPreferredServer() {
@@ -2353,7 +2379,7 @@ function loadPreferredServer() {
         const saved = localStorage.getItem(SERVER_PREF_KEY);
         if (SERVERS.some(s => s.key === saved)) return saved;
     } catch (e) {}
-    return SERVERS[0].key;
+    return DEFAULT_SERVER;
 }
 
 function savePreferredServer(key) {
@@ -2375,6 +2401,18 @@ function serverIndex(key = playbackState.server) {
     return i === -1 ? 0 : i;
 }
 
+// Warm only the selected player's connection, without requesting a title.
+function preconnectPlayer() {
+    const origin = new URL(SERVERS[serverIndex()].movie(1)).origin;
+    if (document.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    document.head.appendChild(link);
+}
+
+preconnectPlayer();
+
 function currentResumePoint() {
     const { type, id, season, episode } = playbackState;
     return savedPosition(getHistoryEntry(id), type, season, episode);
@@ -2395,9 +2433,10 @@ function renderServerMenu() {
     menu.innerHTML = SERVERS.map((s, i) => `
         <button type="button" class="srv${i === active ? ' is-active' : ''}" role="option"
                 aria-selected="${i === active}" onclick="switchServer('${s.key}')"
-                title="Server ${i + 1}${s.reportsProgress ? ' · remembers where you stopped' : ''}">
+                title="Server ${i + 1}${s.reportsProgress ? ' · remembers where you stopped' : ''}${s.downloads ? ' · Downloads when available' : ''}">
             <span class="srv-num">${i + 1}</span>
             <span class="srv-name">${s.host}</span>
+            ${s.downloads ? '<i class="fas fa-download srv-resume" role="img" aria-label="Downloads when available"></i>' : ''}
             ${s.reportsProgress ? '<i class="fas fa-clock-rotate-left srv-resume" aria-label="Remembers where you stopped"></i>' : ''}
         </button>`).join('');
     const current = document.getElementById('src-current');
@@ -2460,15 +2499,17 @@ function freshVideoFrame(url) {
 
 function updateIframeSource() {
     const url = getEmbedUrl();
-    const iframe = freshVideoFrame(null);
+    clearTimeout(veilTimer);
+    const iframe = freshVideoFrame(url);
     if (iframe) {
         showVeil();
-        // Some providers fire `load` late (they keep streaming resources), so
-        // never keep the veil over a usable player for more than a few seconds.
-        clearTimeout(veilTimer);
-        veilTimer = setTimeout(hideVeil, 4000);
-        iframe.onload = () => { if (iframe.src && iframe.src !== 'about:blank') hideVeil(); };
-        iframe.src = url; // a fresh, never-navigated frame: no history entry
+        // Third-party resources can delay load long after controls are usable.
+        veilTimer = setTimeout(hideVeil, 800);
+        iframe.onload = () => {
+            if (!iframe.isConnected) return;
+            clearTimeout(veilTimer);
+            hideVeil();
+        };
     }
     const extLink = document.getElementById('video-external-link');
     if (extLink) extLink.href = url;
@@ -2490,7 +2531,7 @@ function updateVideoControls() {
     if (titleEl) titleEl.textContent = title;
     const nowTitle = document.getElementById('now-title');
     const nowLabel = document.getElementById('now-label');
-    if (nowLabel) nowLabel.textContent = playbackState.upcoming ? 'Coming soon' : 'Now Playing';
+    if (nowLabel) nowLabel.textContent = playbackState.upcoming ? (type === 'movie' ? 'Unreleased' : 'Coming soon') : 'Now Playing';
     const bar = document.querySelector('.now-bar');
     if (bar) bar.classList.toggle('is-soon', !!playbackState.upcoming);
     if (nowTitle) nowTitle.textContent = type === 'tv' && !playbackState.upcoming
@@ -2541,17 +2582,19 @@ function openPlayer() {
     overlay.dataset.title = key;
     overlay.classList.add('is-open');
     document.body.classList.add('player-open');
+    const snow = document.getElementById('snowfall');
+    if (snow && snow.parentNode !== overlay) overlay.appendChild(snow);
     if (!sameTitle) overlay.scrollTop = 0;
     document.title = `${playbackState.title || 'Watch'} | MovieDeck`;
-    updateVideoControls();
-    renderWatchInfo();
     const soon = document.getElementById('player-soon');
     if (playbackState.upcoming) {
         clearTimeout(veilTimer);
         freshVideoFrame(null);
         hideVeil();
         document.getElementById('player-soon-title').textContent = playbackState.title;
-        document.getElementById('player-soon-text').textContent = `${playbackState.upcoming.long}. Check back then.`;
+        const movie = playbackState.type === 'movie';
+        document.getElementById('player-soon-label').textContent = movie ? 'Unreleased' : 'Not out yet';
+        document.getElementById('player-soon-text').textContent = movie ? '' : `${playbackState.upcoming.long}. Check back then.`;
         const bg = watchItem && watchItem.backdrop_path;
         soon.style.backgroundImage = bg ? `url(${BACK}${bg})` : '';
         soon.hidden = false;
@@ -2563,6 +2606,8 @@ function openPlayer() {
         if (ext) ext.style.display = '';
         updateIframeSource();
     }
+    updateVideoControls();
+    renderWatchInfo();
 }
 
 async function playMedia(item) {
@@ -2667,6 +2712,8 @@ function closePlayerUI() {
     const listNav = document.getElementById('nav-list');
     if (listNav && listNav.classList.contains('active')) loadWishlist();
     document.body.classList.remove('player-open');
+    const snow = document.getElementById('snowfall');
+    if (snow) document.body.appendChild(snow);
     if (document.getElementById('history-section')) loadRecentlyViewed();
     toggleServerMenu(false);
     clearTimeout(veilTimer);
@@ -2828,7 +2875,7 @@ async function loadWatchEpisodes(season) {
     const tvId = playbackState.id;
     const list = document.getElementById('watch-episode-list');
     watchEpisodes = { id: tvId, season };
-    list.innerHTML = '<p class="we-empty">Loading episodes…</p>';
+    list.innerHTML = '<div class="episode-skeleton skeleton" aria-hidden="true"></div>'.repeat(3);
     try {
         const res = await fetch(`${BASE}/tv/${tvId}/season/${season}?api_key=${KEY}`);
         const data = await res.json();
@@ -3126,9 +3173,7 @@ async function loadExplore() {
         <div class="category-row">
             <h2 id="explore-heading">Explore Movies</h2>
             <div class="row-posters" id="explore-grid" style="flex-wrap:wrap; overflow:visible; min-height: 50vh;"></div>
-             <div id="explore-loader" style="text-align:center; padding:20px; display:none;">
-               <div class="skeleton" style="width:50px; height:50px; border-radius:50%; margin:auto;"></div>
-            </div>
+             <div id="explore-loader" class="row-posters" style="flex-wrap:wrap" hidden>${posterSkeletons(6)}</div>
         </div>
     `;
     
@@ -3204,8 +3249,6 @@ function updateGenreOptions() {
 }
 
 async function applyFilters() {
-    const loader = document.getElementById("global-loader");
-    if(loader) loader.classList.remove("hidden");
 
     exploreState.page = 1;
     exploreState.type = document.getElementById("filter-type").value;
@@ -3220,16 +3263,12 @@ async function applyFilters() {
         `Explore ${lang && lang.code ? lang.name + ' ' : ''}${exploreState.type === 'movie' ? 'Movies' : 'TV Series'}`;
         
     await loadMoreExplore();
-
-    setTimeout(() => {
-        if(loader) loader.classList.add("hidden");
-    }, 100);
 }
 
 async function loadMoreExplore() {
     if (exploreState.loading) return;
     exploreState.loading = true;
-    document.getElementById("explore-loader").style.display = "block";
+    document.getElementById("explore-loader").hidden = false;
     
     try {
         let url = `${BASE}/discover/${exploreState.type}?api_key=${KEY}&page=${exploreState.page}`;
@@ -3269,7 +3308,7 @@ async function loadMoreExplore() {
     } finally {
         exploreState.loading = false;
         const loader = document.getElementById("explore-loader");
-        if(loader) loader.style.display = "none";
+        if(loader) loader.hidden = true;
     }
 }
 
@@ -4102,7 +4141,7 @@ async function playRandom(forcedType = null, genreNames = []) {
             inner.style.transform = 'rotateY(3780deg)';
 
             if (window.confetti) {
-                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: [getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ff007f', '#ffffff'] });
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: [getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ffffff', '#888888'] });
             }
             setTimeout(() => {
                 overlay.classList.remove('show');
@@ -4342,7 +4381,7 @@ document.addEventListener('click', function (e) {
         bar.setAttribute('role', 'region');
         bar.setAttribute('aria-label', 'MovieDeck for Android');
         bar.innerHTML =
-            '<img src="/assets/icons/app-icon-192.png" alt="">' +
+            '<img src="/assets/icons/icon-192.png" alt="">' +
             '<div class="ab-text"><strong>MovieDeck app</strong><span>Free for Android</span></div>' +
             '<a class="ab-get" href="/app/">Get app</a>' +
             '<button type="button" class="ab-close" aria-label="Not now"><i class="fas fa-times"></i></button>';
@@ -4365,3 +4404,24 @@ document.addEventListener('click', function (e) {
     }, 4000);
 })();
 
+
+// Stagger the starting positions so the snow is already falling on arrival.
+(function initSnowfall() {
+    const layer = document.createElement('div');
+    layer.id = 'snowfall';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 72; i++) {
+        const flake = document.createElement('span');
+        const depth = Math.random();
+        const duration = 24 - depth * 14;
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.setProperty('--size', 7 + depth * 7 + 'px');
+        flake.style.setProperty('--spin', (i % 2 ? 1 : -1) * (90 + Math.random() * 180) + 'deg');
+        flake.style.setProperty('--drift', 12 + Math.random() * 34 + 'px');
+        flake.style.opacity = 0.28 + depth * 0.37;
+        flake.style.animationDuration = duration + 's';
+        flake.style.animationDelay = -Math.random() * duration + 's';
+        layer.appendChild(flake);
+    }
+    document.body.appendChild(layer);
+})();
