@@ -24,7 +24,7 @@
 <meta property="og:image" content="https://moviedeck.xyz/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://moviedeck.xyz/assets/og-image.jpg">
-<link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/icons/mono.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,8 +46,8 @@
   }
   .top { background: rgba(0, 0, 0, 0.86); }
   .brand { background: none; color: var(--text); }
-  .mark { filter: grayscale(1) brightness(2); }
-  .app-icon { filter: grayscale(1); }
+  .mark { background-image: url("/assets/icons/mono.svg"); }
+  .app-icon { background: var(--surface); padding: 14px; }
   .lede { color: #d8d8d8; }
   .btn.primary, .steps li::before { color: var(--bg); box-shadow: none; }
   .btn.primary:hover { filter: brightness(0.9); }
@@ -68,7 +68,7 @@
 </header>
 <main class="wrap app-page">
   <section class="app-hero">
-    <img class="app-icon" src="/assets/icons/app-icon-512.png" alt="MovieDeck app icon" width="120" height="120">
+    <img class="app-icon" src="/assets/icons/mono.svg" alt="MovieDeck app icon" width="120" height="120">
     <div>
       <h1>MovieDeck for Android</h1>
       <p class="lede">Everything on moviedeck.xyz in its own app: trending movies and shows, trailers, cast, ratings and your watchlist, full screen with no browser bars.</p>

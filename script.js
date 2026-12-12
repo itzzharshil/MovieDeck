@@ -4423,7 +4423,7 @@ document.addEventListener('click', function (e) {
         const depth = Math.random();
         const duration = 24 - depth * 14;
         flake.style.left = Math.random() * 100 + '%';
-        flake.style.setProperty('--size', 12 + depth * 12 + 'px');
+        flake.style.setProperty('--size', 7 + depth * 7 + 'px');
         flake.style.setProperty('--spin', (i % 2 ? 1 : -1) * (90 + Math.random() * 180) + 'deg');
         flake.style.setProperty('--drift', 12 + Math.random() * 34 + 'px');
         flake.style.opacity = 0.28 + depth * 0.37;
