@@ -365,8 +365,8 @@ def title_page(kind, d, slug, known, genre_names, by_genre):
         out.append(f'<div class="chips">{"".join(links)}</div>')
     play = f"/?{kind}={tid}&play=1" + ("&s=1&e=1" if is_tv else "")
     if date and date > TODAY:
-        # Not out yet: say when, and open its page in the app.
-        btns = [f'<a class="btn primary" href="/?{kind}={tid}">Out {esc(nice_date(date))}</a>']
+        label = f"Out {esc(nice_date(date))}" if is_tv else "Unreleased"
+        btns = [f'<a class="btn primary" href="/?{kind}={tid}">{label}</a>']
     else:
         btns = [f'<a class="btn primary" href="{play}">▶ Watch on MovieDeck</a>']
     if trailer:

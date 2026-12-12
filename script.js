@@ -362,10 +362,13 @@ function formatReleaseDate(iso, withYear) {
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(withYear || !sameYear ? { year: 'numeric' } : {}) });
 }
 
-// Returns null if it's out, else { date, short: "Out 12 Dec", long: "Releases 12 Dec 2026" }.
+// Keep scheduled air dates for series and episodes.
 function releaseStatus(m, dateField) {
     const date = dateField || (m && (m.release_date || m.first_air_date)) || '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= todayISO()) return null;
+    if (m && (m.media_type === 'movie' || (!m.media_type && m.release_date))) {
+        return { date, short: 'Unreleased', long: 'Unreleased' };
+    }
     return { date, short: `Out ${formatReleaseDate(date)}`, long: `Releases ${formatReleaseDate(date, true)}` };
 }
 
@@ -1381,7 +1384,7 @@ function updateModalPlayLabel(m, type) {
         if (upcoming) dateEl.textContent = upcoming.long;
     }
     if (upcoming) {
-        label.textContent = 'Not out yet';
+        label.textContent = type === 'movie' ? 'Unreleased' : 'Not out yet';
         watchModalButtons();
         requestAnimationFrame(fitModalButtons);
         return;
@@ -2537,7 +2540,7 @@ function updateVideoControls() {
     if (titleEl) titleEl.textContent = title;
     const nowTitle = document.getElementById('now-title');
     const nowLabel = document.getElementById('now-label');
-    if (nowLabel) nowLabel.textContent = playbackState.upcoming ? 'Coming soon' : 'Now Playing';
+    if (nowLabel) nowLabel.textContent = playbackState.upcoming ? (type === 'movie' ? 'Unreleased' : 'Coming soon') : 'Now Playing';
     const bar = document.querySelector('.now-bar');
     if (bar) bar.classList.toggle('is-soon', !!playbackState.upcoming);
     if (nowTitle) nowTitle.textContent = type === 'tv' && !playbackState.upcoming
@@ -2596,7 +2599,9 @@ function openPlayer() {
         freshVideoFrame(null);
         hideVeil();
         document.getElementById('player-soon-title').textContent = playbackState.title;
-        document.getElementById('player-soon-text').textContent = `${playbackState.upcoming.long}. Check back then.`;
+        const movie = playbackState.type === 'movie';
+        document.getElementById('player-soon-label').textContent = movie ? 'Unreleased' : 'Not out yet';
+        document.getElementById('player-soon-text').textContent = movie ? '' : `${playbackState.upcoming.long}. Check back then.`;
         const bg = watchItem && watchItem.backdrop_path;
         soon.style.backgroundImage = bg ? `url(${BACK}${bg})` : '';
         soon.hidden = false;
