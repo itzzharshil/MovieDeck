@@ -1,91 +1,45 @@
-<div align="center">
+# <img src="assets/icons/icon-192.png" alt="" width="36" height="36"> MovieDeck
 
-<img src="assets/icons/icon-512.png" alt="MovieDeck logo" width="110">
+Browse trending movies and series, watch trailers, and pick up where you left off. MovieDeck saves your watchlist, viewing history, and preferences in your browser.
 
-# MovieDeck
+[**Open MovieDeck**](https://moviedeck.xyz/) · [Android app](https://moviedeck.xyz/app/) · [Run locally](#run-locally) · [Keyboard shortcuts](#keyboard-shortcuts)
 
-**Browse, discover and watch movies and series, all in one place.**
+![MovieDeck home page with a featured title and ranked posters](assets/screenshots/home.jpg)
 
-[![Live site](https://img.shields.io/badge/Live-moviedeck.xyz-e6007e?style=for-the-badge)](https://moviedeck.xyz)
-![HTML](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![TMDB](https://img.shields.io/badge/Data-TMDB-01b4e4?style=for-the-badge&logo=themoviedatabase&logoColor=white)
+## Find something to watch
 
-[**Open MovieDeck →**](https://moviedeck.xyz)
+- **Browse** today's picks and the weekly Top 10, or explore by genre, region, streaming service, studio, or collection.
+- **Search** for a movie, series, or person. Filter by type, genre, and year, then sort by popularity, rating, or release date.
+- **Try Surprise Me** when you can't decide. Choose movies, series, or either, and pick a few genres. The dice button also works while you're watching.
+- **Save a title** to your watchlist or return to a series from Continue Watching.
 
-![MovieDeck home page](assets/screenshots/home.jpg)
+## Playback and settings
 
----
+Open a poster to see the player, episode list, cast, trailers, and recommendations. On desktop, you can collapse both sidebars to give the video more room.
 
-## About
+MovieDeck offers **11 servers**. VidLink is the default for new visitors. You can switch servers under the player or choose a preferred server in Settings. VidRift shows a download option when a file is available.
 
-MovieDeck is a single-page web app for finding something to watch. You can search, browse trending titles, watch trailers, check the cast and pick up where you left off. Everything is on one page and nothing makes you jump between tabs.
+Settings also lets you turn poster ratings and the details panel on or off, back up or restore your watchlist and history, and choose a theme. **Mono** is the default. The other options are Cyberpunk Pink, Neon Cyan, Cinema Red, and Neon Green.
 
-It's built with plain HTML, CSS and JavaScript. There is no framework, no build step and no backend. All the data comes from [The Movie Database (TMDB)](https://www.themoviedb.org/), and your watchlist, history and settings stay in your own browser.
+### Keyboard shortcuts
 
----
+| Key | Action |
+| --- | --- |
+| `/` | Open search |
+| `N` | Next episode |
+| `P` | Previous episode |
+| `Esc` | Close the current menu, dialog, or player |
+| `?` | Show all shortcuts |
 
-## Features
+## Android app
 
-### 🏠 Home
+[Installation guide](https://moviedeck.xyz/app/) · [Latest APK release](https://github.com/itzzharshil/MovieDeck/releases/latest)
 
-A **hero slideshow** of what's trending today, with the rating, year and type at a glance<br>
-**Top 10 This Week** rows for everything, series only and movies only, each with large ranked numbers<br>
-**Continue Watching**, which remembers the season, episode and server you were on<br>
-Rows for popular, genre and regional picks that load as you scroll<br>
-**Streaming services** (Netflix, Disney+, Prime Video, HBO Max, Apple TV+, Hulu, Crunchyroll and Paramount+), **studios**, and full film **collections** such as Star Wars, Harry Potter and The Lord of the Rings
+The Android app opens MovieDeck full screen, rotates video to landscape, and blocks pop-up ads. It loads the live site, so most updates appear without reinstalling the APK.
 
-### ▶️ Watch page
+## Run locally
 
-Click any poster and it opens straight into a **dedicated watch page**<br>
-**6 servers** to switch between, with your preferred one remembered<br>
-**Season and episode picker** with thumbnails, plus next/previous episode buttons<br>
-A side panel with the poster, rating, status, network and air date, plus the overview, genres, trailers and cast<br>
-**Recommended** titles right below the player<br>
-Add to your watchlist, share, or open the stream in a new tab<br>
-Both sidebars collapse when you want more room for the video
-
-### 🔍 Search
-
-One search box for movies, series and people<br>
-**Filters** for type, genre and year, and sorting by popularity, rating or release date<br>
-Shows trending titles before you start typing
-
-### ⚙️ Settings
-
-**5 colour themes** (Cyberpunk Pink, Neon Cyan, Cinema Red, Neon Green and Mono). The logo, buttons and even the browser-tab icon change with the theme.<br>
-Choose a default server, show or hide ratings on posters, and turn the details panel on or off<br>
-**Back up and restore** your watchlist and history, or clear them
-
-### ✨ Extras
-
-**Surprise Me** picks a random title by genre<br>
-Works on **phones, tablets and desktops**, with a sidebar on large screens and a compact top bar on mobile
-
-**Keyboard shortcuts**
-
-<table align="center">
-  <tr><th>Key</th><th>Action</th></tr>
-  <tr><td><code>/</code></td><td>Search</td></tr>
-  <tr><td><code>N</code> / <code>P</code></td><td>Next / previous episode</td></tr>
-  <tr><td><code>Esc</code></td><td>Close</td></tr>
-  <tr><td><code>?</code></td><td>Show all shortcuts</td></tr>
-</table>
-
-### 📱 Android app
-
-Get it from [moviedeck.xyz/app](https://moviedeck.xyz/app/) or the [latest release](https://github.com/itzzharshil/MovieDeck/releases/latest)<br>
-Full screen, with video that rotates to landscape and ad pop-ups blocked<br>
-Loads the live site, so new features show up without an update
-
----
-
-## Run it locally
-
-You don't need to install anything. Clone the repo and serve the folder:
-
-<div align="left">
+MovieDeck uses HTML, CSS, and JavaScript. You need Git and Python 3 for the commands below. There's no build step or application server to configure.
 
 ```bash
 git clone https://github.com/itzzharshil/MovieDeck.git
@@ -93,64 +47,42 @@ cd MovieDeck
 python3 -m http.server 5173
 ```
 
-</div>
+Open [localhost:5173](http://localhost:5173). The catalog and player need an internet connection.
 
-Then open [http://localhost:5173](http://localhost:5173).
+## Project structure
 
-### Project structure
+| Path | What it contains |
+| --- | --- |
+| [index.html](index.html) | App shell, navigation, and player |
+| [script.js](script.js) | Routing, TMDB requests, search, playback, and settings |
+| [style.css](style.css) and [ui.css](ui.css) | Themes, responsive layouts, and loading states |
+| [assets/](assets/) | Icons, screenshots, and [styles for static pages](assets/seo.css) |
+| [sw.js](sw.js) and [manifest.json](manifest.json) | Service worker and web app installation settings |
+| [404.html](404.html) | Page shown for missing links |
+| [tools/build_seo.py](tools/build_seo.py) | Static page and sitemap generator |
 
-<div align="left">
+### How pages load
 
-```
-MovieDeck/
-├── index.html      # App shell: sidebar, pages, watch page
-├── script.js       # Routing, TMDB requests, player, search, settings
-├── style.css       # Base styles and themes
-├── ui.css          # Current layout: sidebar, rows, watch, search and settings pages
-├── sw.js           # Service worker
-├── manifest.json   # Installable web app info
-├── 404.html        # Not-found page
-├── tools/
-│   └── build_seo.py  # Builds the crawlable title, genre and sitemap pages
-├── movie/ tv/ genre/ collection/ person/  # Generated pages (updated daily by GitHub Actions)
-└── assets/         # Images, icons and screenshots
-```
+Each view has a shareable URL. For example, [this episode link](https://moviedeck.xyz/?tv=1396&s=1&e=1) opens a series at season 1, episode 1.
 
-</div>
+The first rows load immediately. Other rows fetch titles as they approach the screen. Skeletons reserve space while artwork loads, and the slideshow preloads its backdrops. MovieDeck caches service, studio, and collection data for a week to reduce API requests.
 
-### Pages for search engines
+### Static pages
 
-The app fills in its content with JavaScript, so on its own a search engine mostly sees one page. A GitHub Action runs [`tools/build_seo.py`](tools/build_seo.py) every day. It writes a real HTML page for each popular movie and series, such as `/movie/interstellar-157336/`, with the overview, cast, trailer, where to stream and similar titles. It also writes genre pages, "movies in order" pages for film series such as Star Wars and Harry Potter, pages for actors and directors, and `sitemap.xml`. New and changed pages are sent to Bing and other search engines through IndexNow. Pages are never removed, so links that search engines have already indexed keep working.
+A [daily GitHub Actions workflow](.github/workflows/seo-pages.yml) generates HTML pages for movies, series, genres, collections, and people. Search engines can read these pages without running the app. The generator also updates the sitemap.
 
-You can run it yourself with `python3 tools/build_seo.py`.
-
----
-
-## Challenges
-
-**Staying within API limits.** The home page loads a lot of rows. Rows only fetch once they scroll into view, and the streaming-service, studio and collection data is cached for a week.<br>
-**One page, many views.** Home, search, settings and the watch page all live on a single page. Each one has its own URL (for example `?tv=1396&s=1&e=1`), so the back button, sharing and refreshing all work as you'd expect.<br>
-**Missing data.** Some titles don't have a poster, trailer or full details. MovieDeck falls back to something sensible instead of leaving gaps in the grid.<br>
-**No flashes while loading.** The logo waits for its font before it appears, and the hero preloads its backdrops, so nothing jumps around while the page loads.
-
----
+To run it locally from the repository root, use `python3 tools/build_seo.py`.
 
 ## Ideas for later
 
-Accounts, so your watchlist syncs across devices<br>
-Filters by actor, director and rating<br>
-A custom player wrapper so every server looks and works the same
-
----
+- Sync watchlists across devices.
+- Filter titles by actor, director, or rating.
+- Offer consistent playback controls across servers.
 
 ## Credits
 
-Movie and TV data from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.<br>
-Icons by [Font Awesome](https://fontawesome.com/)<br>
-Font: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
+Built by [Harshil](https://github.com/itzzharshil) with [Font Awesome](https://fontawesome.com/) icons and [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans).
 
-*MovieDeck doesn't host any media. All streams come from third-party services.*
+Movie and TV data comes from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-Built with ❤️ by Harshil
-
-</div>
+MovieDeck doesn't host media. Streams come from third-party services.
