@@ -2296,8 +2296,14 @@ window.addEventListener("scroll", () => {
 });
 
 // --- PLAYER & SERVERS ---------------------------------------------------
-// All providers accept TMDB IDs. Keep existing server numbers stable.
+// All providers accept TMDB IDs. The first provider is the default. Preferences use keys, not positions.
 const SERVERS = [
+    {
+        key: 'vidgold',
+        host: 'VidGold',
+        movie: (id) => `https://player.vidgold.net/embed/movie/${id}`,
+        tv: (id, s, e) => `https://player.vidgold.net/embed/tv/${id}/${s}/${e}`,
+    },
     {
         key: 'vidfast',
         host: 'VidFast',
@@ -2339,12 +2345,6 @@ const SERVERS = [
         tv: (id, s, e) => `https://primesrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`,
     },
     {
-        key: 'vidgold',
-        host: 'VidGold',
-        movie: (id) => `https://player.vidgold.net/embed/movie/${id}`,
-        tv: (id, s, e) => `https://player.vidgold.net/embed/tv/${id}/${s}/${e}`,
-    },
-    {
         key: 'vidrift',
         host: 'VidRift',
         downloads: true,
@@ -2371,7 +2371,7 @@ const SERVERS = [
     },
 ];
 
-const DEFAULT_SERVER = 'vidlink';
+const DEFAULT_SERVER = SERVERS[0].key;
 const SERVER_PREF_KEY = 'preferred_server';
 
 function loadPreferredServer() {
