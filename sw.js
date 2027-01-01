@@ -1,4 +1,4 @@
-const CACHE_NAME = "movie-deck-v18";
+const CACHE_NAME = "movie-deck-v19";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -7,8 +7,7 @@ const ASSETS_TO_CACHE = [
   "/assets/snowflake.svg",
   "/assets/snowfield.svg",
   "/script.js",
-  "/manifest.json",
-  "https://cdn-icons-png.flaticon.com/512/2503/2503508.png"
+  "/manifest.json"
 ];
 
 // Install Event

@@ -33,6 +33,8 @@ It's built with plain HTML, CSS and JavaScript. There is no framework, no build 
 A **hero slideshow** of what's trending today, with the rating, year and type at a glance<br>
 **Top 10 This Week** rows for everything, series only and movies only, each with large ranked numbers<br>
 **Continue Watching**, which remembers the season, episode and server you were on<br>
+**Because you watched**, with picks based on the last thing you played<br>
+**Release reminders** with a countdown for titles that aren't out yet<br>
 Rows for popular, genre and regional picks that load as you scroll<br>
 **Streaming services** (Netflix, Disney+, Prime Video, HBO Max, Apple TV+, Hulu, Crunchyroll and Paramount+), **studios**, and full film **collections** such as Star Wars, Harry Potter and The Lord of the Rings
 
@@ -49,7 +51,7 @@ Both sidebars collapse when you want more room for the video
 ### 🔍 Search
 
 One search box for movies, series and people<br>
-**Filters** for type, genre and year, and sorting by popularity, rating or release date<br>
+**Filters** for type, genre, year, language, rating, movie length, actor and director, and sorting by popularity, rating or release date<br>
 Shows trending titles before you start typing
 
 ### ⚙️ Settings
@@ -138,7 +140,6 @@ You can run it yourself with `python3 tools/build_seo.py`.
 ## Ideas for later
 
 Accounts, so your watchlist syncs across devices<br>
-Filters by actor, director and rating<br>
 A custom player wrapper so every server looks and works the same
 
 ---

@@ -243,7 +243,13 @@ async function loadContent(type) {
 
     rows.forEach(([title, endpoint, rowType, style], i) => {
         promises.push(createRow(title, endpoint, rowType, { lazy: i >= 4, top10: style === "top10" }));
-        if (i === 0) loadRecentlyViewed(); // Continue Watching sits under the first row
+        if (i === 0) {
+            loadRecentlyViewed(); // Continue Watching sits under the first row
+            if (type === "home") {
+                addRemindersRow();
+                addBecauseYouWatched();
+            }
+        }
     });
     if (type === "home") addHomeExtras();
 
@@ -578,7 +584,7 @@ function rowArrows(scroller) {
     return wrap;
 }
 
-function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = false } = {}) {
+function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = false, exclude = null, seeAllLink = true } = {}) {
     const container = document.getElementById("main-content");
     const section = document.createElement("div");
     section.className = "category-row";
@@ -601,7 +607,7 @@ function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = f
 
     const tools = document.createElement("div");
     tools.className = "row-tools";
-    if (!top10) tools.appendChild(seeAll);
+    if (!top10 && seeAllLink) tools.appendChild(seeAll);
     tools.appendChild(rowArrows(postersDiv));
     header.append(h2, tools);
     section.appendChild(header);
@@ -616,7 +622,7 @@ function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = f
             const res = await fetch(url);
             const data = await res.json();
             postersDiv.innerHTML = "";
-            let items = (data.results || []).filter(m => m.poster_path);
+            let items = (data.results || []).filter(m => m.poster_path && !(exclude && exclude(m)));
             if (!items.length) { section.remove(); return; }
             if (top10) {
                 items.slice(0, 10).forEach((m, i) => {
@@ -646,13 +652,175 @@ function createRow(title, endpoint, forcedType = null, { lazy = false, top10 = f
     return load();
 }
 
+// --- BECAUSE YOU WATCHED -------------------------------------------------------
+// Recommendations for the title you watched last, minus what you've already seen.
+function addBecauseYouWatched() {
+    const hist = readHistory();
+    const last = hist.find(m => m.title);
+    if (!last) return;
+    const kind = last.media_type === 'tv' ? 'tv' : 'movie';
+    const seen = new Set(hist.map(m => `${m.media_type || 'movie'}:${m.id}`));
+    createRow(`Because you watched ${last.title}`, `/${kind}/${last.id}/recommendations`, kind, {
+        exclude: m => seen.has(`${kind}:${m.id}`),
+        seeAllLink: false,
+    });
+}
+
+// --- RELEASE REMINDERS ---------------------------------------------------------
+// Kept in this browser only: the site has no server to send notifications from,
+// so a reminder shows up on the home page and as a message when you visit.
+const REMINDERS_KEY = 'release_reminders';
+
+function readReminders() {
+    const list = readJsonKey(REMINDERS_KEY, []);
+    return Array.isArray(list) ? list : [];
+}
+
+function writeReminders(list) {
+    try { localStorage.setItem(REMINDERS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+const sameTitle = (type, id) => (r) => r.media_type === type && r.id === id;
+
+function hasReminder(type, id) {
+    return readReminders().some(sameTitle(type, id));
+}
+
+function daysUntil(iso) {
+    return Math.round((new Date(iso + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000);
+}
+
+function countdownLabel(iso) {
+    const n = daysUntil(iso);
+    return n <= 0 ? 'Out now' : n === 1 ? 'Tomorrow' : `In ${n} days`;
+}
+
+function toggleReminder() {
+    const { type, id, upcoming } = playbackState;
+    if (!upcoming || !watchItem) return;
+    const list = readReminders();
+    if (list.some(sameTitle(type, id))) {
+        writeReminders(list.filter(r => !sameTitle(type, id)(r)));
+        showToast('Reminder removed');
+    } else {
+        list.push({
+            id,
+            media_type: type,
+            title: watchItem.title || watchItem.name || playbackState.title,
+            poster_path: watchItem.poster_path,
+            backdrop_path: watchItem.backdrop_path,
+            overview: watchItem.overview,
+            release_date: upcoming.date,
+        });
+        writeReminders(list);
+        showToast("Reminder set. You'll see it on the home page");
+    }
+    updateReminderBtn();
+    refreshRemindersRow();
+}
+
+function updateReminderBtn() {
+    const btn = document.getElementById('player-remind');
+    if (!btn) return;
+    const { type, id, upcoming } = playbackState;
+    btn.hidden = !upcoming;
+    if (!upcoming) return;
+    const on = hasReminder(type, id);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.innerHTML = on
+        ? '<i class="fas fa-check" aria-hidden="true"></i> Reminder set'
+        : '<i class="fas fa-bell" aria-hidden="true"></i> Remind me';
+}
+
+function addRemindersRow() {
+    const section = document.createElement('div');
+    section.id = 'reminders-section';
+    section.className = 'category-row';
+    document.getElementById('main-content').appendChild(section);
+    refreshRemindersRow();
+}
+
+function refreshRemindersRow() {
+    const section = document.getElementById('reminders-section');
+    if (!section) return;
+    const list = readReminders().filter(r => r && r.id && r.release_date)
+        .sort((a, b) => a.release_date.localeCompare(b.release_date));
+    section.innerHTML = '';
+    section.style.display = list.length ? '' : 'none';
+    if (!list.length) return;
+
+    const header = document.createElement('div');
+    header.className = 'row-header';
+    const h2 = document.createElement('h2');
+    h2.textContent = 'Your Reminders';
+    const posters = document.createElement('div');
+    posters.className = 'row-posters';
+    const tools = document.createElement('div');
+    tools.className = 'row-tools';
+    tools.appendChild(rowArrows(posters));
+    header.append(h2, tools);
+    section.append(header, posters);
+
+    list.forEach(r => {
+        const el = createPosterElement(r, r.media_type);
+        el.classList.add('wl-card');
+        el.querySelectorAll('.soon-badge, .list-badge').forEach(b => b.remove());
+        const badge = document.createElement('div');
+        badge.className = 'soon-badge';
+        badge.textContent = countdownLabel(r.release_date);
+        badge.title = formatReleaseDate(r.release_date, true);
+        const actions = document.createElement('div');
+        actions.className = 'cw-actions';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'cw-btn';
+        remove.title = 'Remove reminder';
+        remove.setAttribute('aria-label', `Remove reminder for ${r.title}`);
+        remove.innerHTML = '<i class="fas fa-xmark"></i>';
+        remove.onclick = (e) => {
+            e.stopPropagation();
+            writeReminders(readReminders().filter(x => !sameTitle(r.media_type, r.id)(x)));
+            refreshRemindersRow();
+        };
+        actions.appendChild(remove);
+        el.append(badge, actions);
+        posters.appendChild(el);
+    });
+    if (posters._updateArrows) posters._updateArrows();
+}
+
+// On each visit: pick up moved release dates, then say what has come out.
+async function checkReminders() {
+    const before = readReminders();
+    if (!before.length) return;
+    const fresh = await Promise.all(before.map(async r => {
+        if (r.notified) return r;
+        try {
+            const res = await fetch(`${BASE}/${r.media_type}/${r.id}?api_key=${KEY}`);
+            const d = res.ok ? await res.json() : {};
+            return { ...r, release_date: d.release_date || d.first_air_date || r.release_date };
+        } catch (e) { return r; }
+    }));
+    const out = fresh.filter(r => !r.notified && daysUntil(r.release_date) <= 0);
+    const updates = new Map(fresh.map(r => [`${r.media_type}:${r.id}`, {
+        release_date: r.release_date,
+        ...(out.includes(r) ? { notified: true } : {}),
+    }]));
+    // Re-read, in case a reminder was added or removed while we were checking.
+    writeReminders(readReminders().map(r => ({ ...r, ...updates.get(`${r.media_type}:${r.id}`) })));
+    refreshRemindersRow();
+    if (out.length) {
+        showToast(out.length === 1 ? `${out[0].title} is out now` : `${out.length} titles you were waiting for are out now`);
+    }
+}
+
 // --- SETTINGS PAGE -----------------------------------------------------------
 const THEME_LABELS = {
+    amoled: 'Mono',
     cyberpunk: 'Cyberpunk Pink',
     default: 'Neon Cyan',
     netflix: 'Cinema Red',
     hulu: 'Neon Green',
-    amoled: 'Mono',
 };
 
 function loadSettings() {
@@ -1917,6 +2085,33 @@ function openSearchPage({ q = '', focus = true } = {}) {
                                 ${years.map(y => `<option value="${y}">${y}</option>`).join('')}
                             </select>
                         </label>
+                        <label><span>Language</span>
+                            <select id="sf-language" class="search-select" onchange="onSearchFilterChange()">
+                                ${EXPLORE_LANGUAGES.map(l => `<option value="${l.code}">${l.code ? l.name : 'Any language'}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label><span>Rating</span>
+                            <select id="sf-rating" class="search-select" onchange="onSearchFilterChange()">
+                                <option value="">Any rating</option>
+                                <option value="6">6 and up</option>
+                                <option value="7">7 and up</option>
+                                <option value="8">8 and up</option>
+                            </select>
+                        </label>
+                        <label><span>Movie length</span>
+                            <select id="sf-runtime" class="search-select" onchange="onSearchFilterChange()">
+                                <option value="">Any length</option>
+                                <option value="short">Up to 90 min</option>
+                                <option value="medium">90 min to 2 hours</option>
+                                <option value="long">2 hours or more</option>
+                            </select>
+                        </label>
+                        <label><span>Actor</span>
+                            <input id="sf-actor" class="search-select sf-text" type="text" placeholder="Any actor" autocomplete="off" onchange="onSearchFilterChange()">
+                        </label>
+                        <label><span>Director</span>
+                            <input id="sf-director" class="search-select sf-text" type="text" placeholder="Any director" autocomplete="off" onchange="onSearchFilterChange()">
+                        </label>
                         <label><span>Sort by</span>
                             <select id="sf-sort" class="search-select" onchange="onSearchFilterChange()">
                                 <option value="relevance">Best match</option>
@@ -1941,9 +2136,7 @@ function openSearchPage({ q = '', focus = true } = {}) {
                 </div>
             </section>`;
         document.getElementById('sf-type').value = f.type;
-        document.getElementById('sf-genre').value = f.genre;
-        document.getElementById('sf-year').value = f.year;
-        document.getElementById('sf-sort').value = f.sort;
+        FILTER_FIELDS.forEach(k => { document.getElementById(`sf-${k}`).value = f[k]; });
         updateFilterCount();
         mountSearchInput();
         if (focus) SEARCH_INPUT.focus({ preventScroll: true }); // moving the box drops focus
@@ -2033,11 +2226,28 @@ function renderSearchState(kind, text) {
         : `<div class="search-empty"><i class="fas fa-magnifying-glass"></i><p>${text}</p></div>`;
 }
 
-function renderSearchResults(items) {
+async function renderSearchResults(items) {
     lastSearchItems = items;
     const grid = document.getElementById('search-results');
     if (!grid) return;
-    const shown = applySearchFilters(items);
+    const seq = ++searchFilterSeq;
+    const { actor, director, runtime } = searchFilters;
+    let shown = applySearchFilters(items);
+    if (actor || director || runtime) {
+        renderSearchState('loading');
+        try {
+            const titles = await peopleTitles(searchFilters);
+            if (titles) {
+                const keep = new Set(titles.map(m => `${m.media_type}:${m.id}`));
+                shown = shown.filter(m => keep.has(`${m.media_type}:${m.id}`));
+            }
+            shown = await filterByRuntime(shown, runtime);
+        } catch (e) {
+            if (seq === searchFilterSeq) renderSearchState('empty', "Couldn't apply those filters. Check your connection.");
+            return;
+        }
+        if (seq !== searchFilterSeq) return;
+    }
     grid.innerHTML = '';
     if (!shown.length) {
         renderSearchState('empty', 'Nothing here matches your filters. <button class="link-btn" onclick="clearSearchFilters()">Clear filters</button>');
@@ -2047,7 +2257,11 @@ function renderSearchResults(items) {
 }
 
 // --- Search filters -------------------------------------------------------
-let searchFilters = { type: 'all', genre: '', year: '', sort: 'relevance' };
+const NO_FILTERS = { genre: '', year: '', language: '', rating: '', runtime: '', actor: '', director: '', sort: 'relevance' };
+const FILTER_FIELDS = Object.keys(NO_FILTERS); // each has a matching #sf-… field
+const RUNTIMES = { short: [1, 90], medium: [90, 120], long: [120, 600] }; // minutes
+let searchFilters = { type: 'all', ...NO_FILTERS };
+let searchFilterSeq = 0;
 let lastSearchItems = [];
 let searchDefaultSeq = 0;
 let searchDefaultStale = false;
@@ -2063,14 +2277,15 @@ function toggleSearchFilters(force) {
 }
 
 function updateFilterCount() {
-    const n = ['genre', 'year'].filter(k => searchFilters[k]).length + (searchFilters.sort !== 'relevance' ? 1 : 0);
+    const n = FILTER_FIELDS.filter(k => searchFilters[k] !== NO_FILTERS[k]).length;
     const el = document.getElementById('sf-count');
     if (el) { el.hidden = !n; el.textContent = n; }
 }
 
 function onSearchFilterChange() {
-    const val = (id) => document.getElementById(id).value;
-    searchFilters = { type: val('sf-type'), genre: val('sf-genre'), year: val('sf-year'), sort: val('sf-sort') };
+    const next = { type: document.getElementById('sf-type').value };
+    FILTER_FIELDS.forEach(k => { next[k] = document.getElementById(`sf-${k}`).value.trim(); });
+    searchFilters = next;
     updateFilterCount();
     const results = document.getElementById('search-results-wrap');
     if (results && !results.hidden) {
@@ -2082,12 +2297,70 @@ function onSearchFilterChange() {
 }
 
 function clearSearchFilters() {
-    const type = searchFilters.type;
-    searchFilters = { type, genre: '', year: '', sort: 'relevance' };
-    ['sf-genre', 'sf-year'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    const sort = document.getElementById('sf-sort');
-    if (sort) sort.value = 'relevance';
+    FILTER_FIELDS.forEach(k => {
+        const el = document.getElementById(`sf-${k}`);
+        if (el) el.value = NO_FILTERS[k];
+    });
     onSearchFilterChange();
+}
+
+// --- Actor, director and runtime: these need their own lookups.
+const personCredits = new Map();
+
+// Everything a person acted in or directed, as a list of titles.
+// Null means nobody was found by that name.
+function creditsFor(name, role) {
+    const key = `${role}:${normalizeText(name)}`;
+    if (!personCredits.has(key)) {
+        const lookup = (async () => {
+            const people = await tmdbFetch('/search/person', name);
+            if (!people.length) return null;
+            const dept = role === 'director' ? 'Directing' : 'Acting';
+            const person = people.find(p => p.known_for_department === dept) || people[0];
+            const res = await fetch(`${BASE}/person/${person.id}/combined_credits?api_key=${KEY}`);
+            if (!res.ok) throw new Error('credits unavailable');
+            const data = await res.json();
+            return role === 'director'
+                ? (data.crew || []).filter(c => c.job === 'Director')
+                // Skip talk shows, news and award nights, where they appear as themselves.
+                : (data.cast || []).filter(c => !/^(self|himself|herself)\b/i.test(c.character || '') &&
+                    !(c.genre_ids || []).some(g => g === 10767 || g === 10763));
+        })();
+        personCredits.set(key, lookup);
+        lookup.catch(() => personCredits.delete(key)); // try again next time
+    }
+    return personCredits.get(key);
+}
+
+// Titles matching the actor and director boxes, or null when both are empty.
+async function peopleTitles({ actor, director }) {
+    const lists = await Promise.all([
+        ...(actor ? [creditsFor(actor, 'actor')] : []),
+        ...(director ? [creditsFor(director, 'director')] : []),
+    ]);
+    if (!lists.length) return null;
+    if (lists.some(l => !l)) return [];
+    const keys = lists.map(l => new Set(l.map(m => `${m.media_type}:${m.id}`)));
+    const seen = new Set();
+    return lists[0].filter(m => {
+        const key = `${m.media_type}:${m.id}`;
+        if (seen.has(key) || !keys.every(k => k.has(key))) return false;
+        seen.add(key);
+        return true;
+    });
+}
+
+// Search results don't include the runtime, so look it up (movies only).
+const runtimes = new Map();
+async function filterByRuntime(items, runtime) {
+    if (!runtime) return items;
+    const [min, max] = RUNTIMES[runtime];
+    const movies = items.filter(m => (m.media_type || 'movie') === 'movie').slice(0, 40);
+    await Promise.all(movies.filter(m => !runtimes.has(m.id)).map(async m => {
+        const res = await fetch(`${BASE}/movie/${m.id}?api_key=${KEY}`);
+        if (res.ok) runtimes.set(m.id, (await res.json()).runtime || 0);
+    }));
+    return movies.filter(m => runtimes.get(m.id) >= min && runtimes.get(m.id) <= max);
 }
 
 function itemDate(m) { return m.release_date || m.first_air_date || ''; }
@@ -2102,17 +2375,20 @@ function sortItems(items, sort) {
 }
 
 function applySearchFilters(items) {
-    const { type, genre, year, sort } = searchFilters;
+    const { type, genre, year, language, rating, sort } = searchFilters;
     const g = genre && SURPRISE_GENRES.find(x => x.name === genre);
+    const langs = language ? language.split('|') : null;
     const out = items.filter(m => {
         const kind = m.media_type || (m.title ? 'movie' : 'tv');
         if (type !== 'all' && kind !== type) return false;
-        if ((genre || year) && kind === 'person') return false;
+        if ((genre || year || langs || rating) && kind === 'person') return false;
         if (g) {
             const id = g[kind];
             if (!id || !(m.genre_ids || (m.genres || []).map(x => x.id)).includes(id)) return false;
         }
         if (year && itemDate(m).slice(0, 4) !== String(year)) return false;
+        if (langs && !langs.includes(m.original_language)) return false;
+        if (rating && !((m.vote_average || 0) >= Number(rating))) return false;
         return true;
     });
     return sortItems(out, sort);
@@ -2124,11 +2400,13 @@ async function loadSearchDefault() {
     const grid = document.getElementById('search-default-grid');
     if (!grid) return;
     const seq = ++searchDefaultSeq;
-    const { type, genre, year, sort } = searchFilters;
-    const filtered = !!(genre || year || sort !== 'relevance');
+    const { type, genre, year, language, rating, runtime, actor, director, sort } = searchFilters;
+    const filtered = FILTER_FIELDS.some(k => searchFilters[k] !== NO_FILTERS[k]);
+    const langName = language && EXPLORE_LANGUAGES.find(l => l.code === language).name;
     const label = type === 'movie' ? 'Movies' : type === 'tv' ? 'Series' : '';
     document.getElementById('search-default-title').textContent = filtered
-        ? [genre, label || 'Titles', year && `from ${year}`].filter(Boolean).join(' ')
+        ? [langName, genre, label || 'Titles', director && `directed by ${director}`,
+            actor && `with ${actor}`, year && `from ${year}`].filter(Boolean).join(' ')
         : `Trending ${label || 'Now'}`;
     grid.innerHTML = posterSkeletons(12);
 
@@ -2142,10 +2420,14 @@ async function loadSearchDefault() {
             const ep = type === 'movie' ? '/trending/movie/week' : type === 'tv' ? '/trending/tv/week' : '/trending/all/week';
             const pages = await Promise.all([get(ep), get(`${ep}?page=2`)]);
             items = pages.flat().map(m => ({ ...m, media_type: m.media_type || type }));
+        } else if (actor || director) {
+            const titles = applySearchFilters(await peopleTitles(searchFilters))
+                .filter(m => m.poster_path);
+            items = await filterByRuntime(sortItems(titles, sort === 'relevance' ? 'popular' : sort), runtime);
         } else {
             const today = todayISO();
             const g = genre && SURPRISE_GENRES.find(x => x.name === genre);
-            const kinds = (type === 'all' ? ['movie', 'tv'] : [type]).filter(k => !g || g[k]);
+            const kinds = (type === 'all' ? ['movie', 'tv'] : [type]).filter(k => (!g || g[k]) && !(runtime && k === 'tv'));
             const lists = await Promise.all(kinds.map(kind => {
                 const dateKey = kind === 'movie' ? 'primary_release_date' : 'first_air_date';
                 const order = sort === 'rating' ? 'vote_average.desc&vote_count.gte=300'
@@ -2153,7 +2435,11 @@ async function loadSearchDefault() {
                     : 'popularity.desc';
                 const yearQ = year ? (kind === 'movie' ? `&primary_release_year=${year}` : `&first_air_date_year=${year}`) : '';
                 const genreQ = g ? `&with_genres=${g[kind]}` : '';
-                const path = `/discover/${kind}?sort_by=${order}${genreQ}${yearQ}`;
+                const langQ = language ? `&with_original_language=${encodeURIComponent(language)}` : '';
+                // A handful of votes can make any title a 10, so ask for a few more.
+                const ratingQ = rating ? `&vote_average.gte=${rating}${sort === 'rating' || sort === 'newest' ? '' : '&vote_count.gte=50'}` : '';
+                const timeQ = runtime ? `&with_runtime.gte=${RUNTIMES[runtime][0]}&with_runtime.lte=${RUNTIMES[runtime][1]}` : '';
+                const path = `/discover/${kind}?sort_by=${order}${genreQ}${yearQ}${langQ}${ratingQ}${timeQ}`;
                 return Promise.all([get(path), get(`${path}&page=2`)])
                     .then(p => p.flat().map(m => ({ ...m, media_type: kind })));
             }));
@@ -2247,6 +2533,7 @@ async function runSearch(raw, { exact = false } = {}) {
     const seq = ++searchSeq;
     const q = normalizeText(raw);
     if (q.length < 2) return;
+    searchFilterSeq++; // drop any filtering still running for the last search
 
     document.title = `${raw} – Search | MovieDeck`;
     if (!routing) setUrl({ q: raw.trim() }, 'replace');
@@ -2606,6 +2893,7 @@ function openPlayer() {
         if (ext) ext.style.display = '';
         updateIframeSource();
     }
+    updateReminderBtn();
     updateVideoControls();
     renderWatchInfo();
 }
@@ -3656,6 +3944,7 @@ function exportBackup() {
         exported: new Date().toISOString(),
         watchlist: readJsonKey(getWishlistKey(), []),
         history: readHistory(),
+        reminders: readReminders(),
         settings,
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -3716,6 +4005,16 @@ function restoreBackup(data) {
     });
     writeHistory([...byId.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0)));
 
+    if (Array.isArray(data.reminders)) {
+        const reminders = readReminders();
+        const haveReminder = new Set(reminders.map(key));
+        data.reminders.filter(isTitleEntry).forEach(x => {
+            if (!haveReminder.has(key(x))) { reminders.push(x); haveReminder.add(key(x)); }
+        });
+        writeReminders(reminders);
+        refreshRemindersRow();
+    }
+
     if (data.settings && typeof data.settings === 'object') {
         BACKUP_SETTINGS.forEach(k => {
             if (typeof data.settings[k] === 'string') localStorage.setItem(k, data.settings[k]);
@@ -3753,6 +4052,7 @@ window.addEventListener("load", async () => {
     }
 
     route();
+    checkReminders();
 });
 
 const legalContent = {

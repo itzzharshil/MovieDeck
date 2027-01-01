@@ -727,7 +727,29 @@ body.side-collapsed .watch-nav-toggle i { transform: rotate(180deg); }
   text-transform: uppercase;
 }
 .player-soon strong { font-size: clamp(1.3rem, 2.4vw, 2rem); letter-spacing: -0.02em; }
-.player-soon span:last-child { color: rgba(255, 255, 255, 0.75); font-size: 0.92rem; }
+#player-soon-text { color: rgba(255, 255, 255, 0.75); font-size: 0.92rem; }
+
+#player-soon-text:empty { display: none; }
+.player-remind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.player-remind[hidden] { display: none; }
+.player-remind[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.player-remind:active { transform: scale(0.97); }
+.player-remind:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Now playing bar */
 .now-bar {
@@ -1531,7 +1553,7 @@ button.side-link { width: 100%; text-align: left; }
 }
 .search-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: 10px;
   margin-top: 10px;
@@ -1551,6 +1573,8 @@ button.side-link { width: 100%; text-align: left; }
   color: var(--faint);
 }
 .search-filters .search-select { height: 44px; min-width: 0; width: 100%; background-color: var(--surface-2); font-weight: 500; }
+input.sf-text { padding: 0 14px; background-image: none; cursor: text; }
+input.sf-text::placeholder { color: var(--muted); }
 .search-clear-filters {
   height: 44px;
   padding: 0 14px;
@@ -1577,7 +1601,6 @@ button.side-link { width: 100%; text-align: left; }
   .search-filter-btn { flex: 1; justify-content: center; }
   .search-tools > .search-select { flex: 1; min-width: 0; }
   .search-filters { grid-template-columns: 1fr 1fr; }
-  .search-filters label:nth-child(3) { grid-column: 1 / 2; }
 }
 
 /* =========================================================

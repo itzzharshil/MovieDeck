@@ -108,7 +108,7 @@
       })();
     </script>
     <link rel="stylesheet" href="style.css?v=35" />
-    <link rel="stylesheet" href="ui.css?v=27" />
+    <link rel="stylesheet" href="ui.css?v=28" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -390,6 +390,7 @@
             <span class="player-soon-badge"><i class="fas fa-calendar"></i> <span id="player-soon-label">Not out yet</span></span>
             <strong id="player-soon-title"></strong>
             <span id="player-soon-text"></span>
+            <button type="button" id="player-remind" class="player-remind" onclick="toggleReminder()" aria-pressed="false" hidden></button>
           </div>
         </div>
 
@@ -572,6 +573,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
-    <script src="script.js?v=61" defer></script>
+    <script src="script.js?v=62" defer></script>
   </body>
 </html>
