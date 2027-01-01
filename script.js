@@ -1658,7 +1658,7 @@ let firstRouteDone = false;
 function clearSearchUrl() {
     if (!firstRouteDone || routing) return;
     const p = new URLSearchParams(location.search);
-    if (p.has('q') || p.has('search') || p.has('settings')) setUrl({}, 'replace');
+    if (p.has('q') || p.has('search') || p.has('settings') || p.has('support')) setUrl({}, 'replace');
 }
 
 async function route() {
@@ -1694,6 +1694,8 @@ async function route() {
                 if (!searchPageOpen()) openSearchPage({ focus: false });
             } else if (params.has('settings')) {
                 if (!document.getElementById('settings-page')) loadSettings();
+            } else if (params.has('support')) {
+                if (!document.getElementById('support-page')) loadSupport();
             }
             return;
         }
@@ -4494,6 +4496,105 @@ document.addEventListener('click', function() {
     });
 });
 // ----------------------------------
+// --- SUPPORT PAGE AND MESSAGE ----------------------------------------------------------
+// Each QR code is the file assets/qr/<address>.svg. If you change an address, add
+// a QR file named after the new one; until then that coin shows without a code.
+const SUPPORT_WALLETS = [
+    { ticker: 'BTC', name: 'Bitcoin', network: 'Bitcoin', address: 'bc1qefngf9z0fxznt7ph5yrlgd0zh4a5eaxqjqjr8e' },
+    { ticker: 'ETH', name: 'Ethereum', network: 'Ethereum', address: '0x6ed07586265bddced7826dc60bcc37ec0149965e' },
+    { ticker: 'SOL', name: 'Solana', network: 'Solana', address: 'G78BwaYFCKCK25MBqMNtfUe5ssJYqNAt9S7vMNVsTGRd' },
+    { ticker: 'USDC', name: 'USDC', network: 'Solana', address: 'G78BwaYFCKCK25MBqMNtfUe5ssJYqNAt9S7vMNVsTGRd' },
+    { ticker: 'USDT', name: 'USDT', network: 'Solana', address: 'G78BwaYFCKCK25MBqMNtfUe5ssJYqNAt9S7vMNVsTGRd' },
+];
+const SUPPORT_ICONS = {
+    BTC: '<i class="fab fa-btc"></i>',
+    ETH: '<i class="fab fa-ethereum"></i>',
+    SOL: '<svg viewBox="0 0 24 20" fill="currentColor"><path d="M5 0h19l-5 5H0zM0 7.5h19l5 5H5zM5 15h19l-5 5H0z"/></svg>',
+    USDC: '<i class="fas fa-dollar-sign"></i>',
+    USDT: '<b>₮</b>',
+};
+
+function setSupportCopied(button, copied) {
+    button.querySelector('i').className = copied ? 'fas fa-check' : 'fas fa-copy';
+    clearTimeout(button.resetTimer);
+    if (copied) button.resetTimer = setTimeout(() => setSupportCopied(button, false), 2000);
+}
+
+// Copies the address shown in the same row as the button.
+async function copySupportAddress(button) {
+    const code = button.closest('.support-row').querySelector('code');
+    const address = code.textContent;
+    const name = button.dataset.name;
+    try {
+        await navigator.clipboard.writeText(address);
+    } catch (e) {
+        // Some in-app browsers block the clipboard API. Select the address and
+        // copy it the old way; if that fails too, it's left selected to copy by hand.
+        getSelection().selectAllChildren(code);
+        if (!document.execCommand('copy')) {
+            showToast("Couldn't copy. The address is selected, so copy it from there");
+            return;
+        }
+        getSelection().removeAllRanges();
+    }
+    showToast(`${name} address copied`);
+    setSupportCopied(button, true);
+}
+
+// The Support page: one card per address, so coins that share one sit together.
+function loadSupport() {
+    leaveWatch();
+    viewSeq++;
+    if (searchActive) collapseSearch();
+    gridState.active = false;
+    if (rowObserver) rowObserver.disconnect();
+    setActiveNav('nav-support');
+    document.title = 'Support | MovieDeck';
+    const container = document.getElementById('main-content');
+    container.style.marginTop = '';
+    document.getElementById('hero').style.display = 'none';
+
+    const cards = new Map();
+    SUPPORT_WALLETS.forEach(w => cards.set(w.address, [...(cards.get(w.address) || []), w]));
+    const orList = (items) => items.length > 1 ? `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}` : items[0];
+
+    container.innerHTML = `
+        <section class="support-page" id="support-page">
+            <div class="search-top">
+                <h1 class="search-title">Support MovieDeck</h1>
+                <p class="settings-sub">If MovieDeck has been part of your day, a small tip helps keep it going.</p>
+            </div>
+            <div class="support-grid">
+                ${[...cards].map(([address, coins]) => `
+                <section class="set-card support-card">
+                    <header class="set-head">
+                        <span class="support-stack" aria-hidden="true">${coins.map(c =>
+                            `<span class="support-coin ${c.ticker.toLowerCase()}">${SUPPORT_ICONS[c.ticker]}</span>`).join('')}</span>
+                        <div><h2>${coins[0].name}</h2><p>${coins.map(c => c.ticker).join(', ')}</p></div>
+                    </header>
+                    <img class="support-qr" src="/assets/qr/${address}.svg" alt="QR code for the ${coins[0].name} address" width="184" height="184" onerror="this.hidden = true">
+                    <div class="support-row">
+                        <code>${address}</code>
+                        <button type="button" class="support-copy" data-name="${coins[0].name}" onclick="copySupportAddress(this)" aria-label="Copy ${coins[0].name} address" title="Copy address"><i class="fas fa-copy" aria-hidden="true"></i></button>
+                    </div>
+                    <p class="support-note">Send only ${orList(coins.map(c => c.ticker))} on the ${coins[0].network} network.</p>
+                </section>`).join('')}
+            </div>
+            <p class="support-warning"><i class="fas fa-circle-info" aria-hidden="true"></i>Check the address and network before you send. Crypto payments can't be reversed.</p>
+        </section>`;
+    // The site blocks text selection and right-click; allow both around the addresses and codes.
+    ['selectstart', 'contextmenu'].forEach(type =>
+        document.getElementById('support-page').addEventListener(type, e => e.stopPropagation()));
+    window.scrollTo(0, 0);
+    if (!routing) setUrl({ support: 1 }, 'replace');
+}
+
+// The support message, every time the site loads (not on the Support page itself).
+setTimeout(() => {
+    if (new URLSearchParams(location.search).has('support')) return;
+    document.getElementById('support-box').showModal();
+}, 1000);
+
 // --- KEYBOARD SHORTCUTS ----------------------------------------------------
 //   /      search            Esc   close the topmost thing
 //   N / P  next / previous episode in the player          ?   this list
@@ -4526,6 +4627,7 @@ function closeTopmost() {
 
 document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;   // the dialog handles Esc itself
 
     if (e.key === 'Escape') {
         if (closeTopmost()) e.preventDefault();
@@ -4637,7 +4739,7 @@ async function syncSeo() {
     }
 
     // Search results, settings and other in-app views are for people, not search engines.
-    const privateView = ['q', 'search', 'settings', 'person', 'collection', 'genre']
+    const privateView = ['q', 'search', 'settings', 'support', 'person', 'collection', 'genre']
         .some(k => params.has(k));
     applySeo({
         desc: SEO_DEFAULT.desc,
@@ -4661,11 +4763,11 @@ function track(name, params) {
     try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
 }
 
-// Clicks on the "Android app" links in the sidebar, phone menu and footer.
+// Clicks on the "Android app" links in the phone menu and footer.
 document.addEventListener('click', function (e) {
     var link = e.target.closest && e.target.closest('a.get-app, .get-app a');
     if (!link) return;
-    var where = link.closest('.sidebar') ? 'sidebar' : link.closest('.mobile-menu') ? 'menu' : link.closest('footer') ? 'footer' : 'other';
+    var where = link.closest('.mobile-menu') ? 'menu' : link.closest('footer') ? 'footer' : 'other';
     track('app_link_click', { link_location: where });
 });
 

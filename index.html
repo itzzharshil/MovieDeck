@@ -108,7 +108,7 @@
       })();
     </script>
     <link rel="stylesheet" href="style.css?v=35" />
-    <link rel="stylesheet" href="ui.css?v=28" />
+    <link rel="stylesheet" href="ui.css?v=29" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -159,8 +159,8 @@
         <a href="#" class="side-link" data-nav="nav-list" onclick="loadWishlist(); return false;" title="Watchlist"><i class="fas fa-bookmark"></i><span>Watchlist</span></a>
         <button type="button" class="side-link" id="side-surprise" onclick="toggleSurprise(event)" title="Surprise Me" aria-haspopup="dialog"><i class="fas fa-dice"></i><span>Surprise Me</span></button>
         <p class="side-label">More</p>
+        <a href="#" class="side-link" data-nav="nav-support" onclick="loadSupport(); return false;" title="Support"><i class="fas fa-heart"></i><span>Support</span></a>
         <a href="#" class="side-link" data-nav="nav-settings" onclick="loadSettings(); return false;" title="Settings"><i class="fas fa-gear"></i><span>Settings</span></a>
-        <a href="/app/" class="side-link get-app" title="Android app"><i class="fab fa-android"></i><span>Android app</span></a>
         <a href="#" class="side-link" onclick="showTextModal('shortcuts'); return false;" title="Keyboard shortcuts"><i class="fas fa-keyboard"></i><span>Shortcuts</span></a>
         <a href="#" class="side-link" onclick="showTextModal('dmca'); return false;" title="Legal / DMCA"><i class="fas fa-file-lines"></i><span>Legal / DMCA</span></a>
       </nav>
@@ -257,6 +257,7 @@
             <li><a href="#movie" onclick="loadContent('movie'); toggleMobileMenu();">Movies</a></li>
             <li><a href="#explore" onclick="loadExplore(); toggleMobileMenu();">Explore</a></li>
             <li><a href="#list" onclick="loadWishlist(); toggleMobileMenu();">Watchlist</a></li>
+            <li><a href="#" onclick="loadSupport(); toggleMobileMenu();">Support</a></li>
             <li><a href="#" onclick="loadSettings(); toggleMobileMenu();">Settings</a></li>
             <li class="get-app"><a href="/app/"><i class="fab fa-android"></i> Get the Android app</a></li>
         </ul>
@@ -554,6 +555,19 @@
         </div>
     </div>
 
+    <!-- Shown every time the site loads. A click on the dialog itself is a click outside the box. -->
+    <dialog class="support-box" id="support-box" aria-labelledby="support-box-title" onclick="if (event.target === this) this.close()">
+      <div class="support-box-inner" tabindex="-1" autofocus>
+        <span class="support-box-icon" aria-hidden="true"><i class="fas fa-heart"></i></span>
+        <h2 id="support-box-title">Support MovieDeck</h2>
+        <p>If MovieDeck has been part of your day, a small tip helps keep it going.</p>
+        <div class="support-box-actions">
+          <button type="button" onclick="this.closest('dialog').close()">Close</button>
+          <button type="button" class="is-main" onclick="this.closest('dialog').close(); loadSupport()">Support</button>
+        </div>
+      </div>
+    </dialog>
+
     <!-- Surprise Me Animation Overlay -->
     <div id="surprise-overlay" class="surprise-overlay">
         <div class="surprise-container">
@@ -573,6 +587,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
-    <script src="script.js?v=62" defer></script>
+    <script src="script.js?v=63" defer></script>
   </body>
 </html>

@@ -209,7 +209,9 @@ button, input, select { font-family: inherit; }
 .hero {
   width: auto;
   min-height: 0;
-  height: clamp(380px, 62vh, 620px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: clamp(380px, 62vh, 800px);
   margin: var(--gap) var(--gap) 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -218,6 +220,22 @@ button, input, select { font-family: inherit; }
   box-shadow: inset 0 0 0 1px var(--line);
   mask-image: none;
   -webkit-mask-image: none;
+  background-size: 0 0;   /* drawn by ::before instead */
+  transition: none;
+}
+/* The whole 16:9 picture, never cropped: as tall as the card, against its right
+   edge, fading into the dark side where the text sits. */
+.hero:not(.is-loading)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  background-image: inherit;
+  background-size: 100% 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+  mask-image: linear-gradient(to right, transparent, #000 30%);
   transition: background-image 600ms ease;
 }
 .hero::after {
@@ -553,7 +571,7 @@ body .filter-container {
 @media (max-width: 1024px) {
   .hero {
     margin-top: 74px;
-    height: clamp(360px, 56vh, 520px);
+    max-height: clamp(360px, 56vh, 520px);
   }
   .hero-content { padding: 0 28px 30px; }
   .hero-dots { bottom: 24px; right: 22px; }
@@ -562,14 +580,7 @@ body .filter-container {
   :root { --gap: 12px; }
   .hero {
     margin-top: 70px;
-    height: 72vh;
-    max-height: 560px;
-    min-height: 400px;
     display: flex;
-    background-position: 65% center;
-  }
-  .hero-overlay {
-    background: linear-gradient(to top, color-mix(in srgb, var(--bg-color) 97%, transparent) 0%, color-mix(in srgb, var(--bg-color) 55%, transparent) 50%, transparent 80%);
   }
   .hero-content {
     max-width: none;
@@ -607,6 +618,24 @@ body .filter-container {
   .top10-num { height: 157px; font-size: 104px; margin-right: -10px; -webkit-text-stroke-width: 1.5px; }
   .category-row h2 { margin-left: 0 !important; }
   .category-row > h2 { margin-left: var(--gap) !important; }
+}
+
+/* Upright phones: the full-width picture on top, and room for the text below it. */
+@media (max-width: 768px) and (orientation: portrait) {
+  .hero {
+    height: calc((100vw - var(--gap) * 2) * 9 / 16 + 220px);
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .hero:not(.is-loading)::before {
+    width: 100%;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+  .hero-overlay {
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg-color) 90%, transparent) 40%, transparent 70%);
+  }
 }
 
 /* =========================================================
@@ -2148,4 +2177,144 @@ html.in-app .app-banner { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton, .hero.is-loading::before { animation: none; }
+}
+
+/* =========================================================
+   SUPPORT: message box, and the page
+   ========================================================= */
+.support-box {
+  width: min(400px, calc(100vw - 32px));
+  max-width: none;
+  margin: auto;
+  padding: 0;   /* so a click on the dialog itself is always outside the box */
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 30px 70px rgba(0, 0, 0, 0.6);
+  color: var(--text-main);
+  text-align: center;
+}
+.support-box[open] { animation: heroIn 260ms var(--ease-out); }
+.support-box::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+body:has(.support-box[open]) { overflow: hidden; }
+.support-box-inner { padding: 30px 26px 24px; }
+.support-box-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-size: 1.35rem;
+}
+.support-box h2 { margin: 0 0 8px; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.support-box p { margin: 0 0 24px; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.55; text-wrap: balance; }
+.support-box-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.support-box-actions button {
+  height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.support-box-actions .is-main { background: var(--primary); color: var(--on-primary, #fff); }
+.support-box-actions button:active { transform: scale(0.97); }
+
+/* Support page */
+/* Snow falls behind the cards here, so flakes never cover a QR code being scanned. */
+body:has(#support-page) #snowfall { z-index: 2; }
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 14px;
+  margin: 24px var(--gap) 0;
+}
+.support-card .set-head { align-items: center; }
+.support-stack { display: flex; flex: none; }
+.support-coin {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.support-coin svg { width: 18px; }
+.support-coin + .support-coin { margin-left: -12px; box-shadow: 0 0 0 3px var(--surface-1); }
+.support-coin.btc { background: #f7931a; }
+.support-coin.eth { background: #627eea; }
+.support-coin.sol { background: linear-gradient(135deg, #9945ff, #14c98a); }
+.support-coin.usdc { background: #2775ca; }
+.support-coin.usdt { background: #26a17b; }
+.support-qr { display: block; width: min(210px, 100%); height: auto; margin: 4px auto; border-radius: 14px; background: #fff; }
+.support-qr[hidden] { display: none; }
+.support-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.support-row code {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+  -webkit-touch-callout: default;
+}
+.support-copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.support-copy:active { transform: scale(0.94); }
+.support-note { margin: 0; color: var(--muted); font-size: 0.76rem; line-height: 1.45; }
+.support-warning {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 18px calc(var(--gap) + 4px) 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.support-box :focus-visible,
+.support-page :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* The box takes focus when it opens, so no button starts out highlighted. */
+.support-box-inner:focus-visible { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  .support-box-actions button:hover { background: rgba(255, 255, 255, 0.14); }
+  .support-box-actions .is-main:hover { background: var(--primary); filter: brightness(0.9); }
+  .support-copy:hover { background: rgba(255, 255, 255, 0.13); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-box[open] { animation: none; }
 }
